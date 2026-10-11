@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@nuxt/nitro-server": "^4.5.2",
     "ai": "^7.0.99",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^1.0.0-rc.4",

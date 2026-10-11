@@ -7,6 +7,7 @@ export interface Message {
   content: string;
   createdAt: Date;
   updatedAt: Date;
+  toolCalls: ToolCall[];
 }
 
 export interface ToolCall {
@@ -17,4 +18,12 @@ export interface ToolCall {
   output: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface FetchMessagesOptions {
+  sessionId: string;
+}
+
+export interface FetchMessagesResponse {
+  messages: Message[];
 }
