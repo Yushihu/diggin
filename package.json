@@ -14,17 +14,21 @@
     "@libsql/client": "^0.18.0",
     "@nuxt/nitro-server": "^4.5.2",
     "ai": "^7.0.99",
+    "better-sqlite3": "^13.0.3",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^1.0.0-rc.4",
     "element-plus": "^2.14.5",
     "nuxt": "^4.5.2",
+    "typed-inject": "^5.0.0",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
     "@element-plus/nuxt": "^1.1.5",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.2",
     "drizzle-kit": "^1.0.0-rc.4",
+    "prettier": "^3.9.10",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2",
     "vue-tsc": "^3.3.11"

@@ -1,42 +1,46 @@
 export interface Session {
-  id: string;
-  title: string;
-  userId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  id: string
+  title: string
+  userId: string
+  createdAt: Date
+  updatedAt: Date
   // Persisted via the messages table; not a native SQLite column.
-  context?: Message[];
-  source?: SessionMessageSource[];
+  context?: Message[]
+  source?: SessionMessageSource[]
 }
 
 export interface FetchSessionOptions {
-  sessionId: string;
+  sessionId: string
 }
 
 export interface SearchSessionsOptions {
-  sessionId?: string;
-  messageId?: string | null;
-  limit?: number;
-  offset?: number;
+  sessionId?: string
+  messageId?: string | null
+  limit?: number
+  offset?: number
 }
 
 export interface SearchSessionsResult {
-  sessions: Session[];
+  sessions: Session[]
 }
 
 export interface CreateSessionOptions {
-  title?: string;
-  source?: SessionMessageSource;
+  title?: string
+  source?: SessionMessageSource
+}
+
+export interface CreateSessionResponse {
+  session: Session
 }
 
 export interface DeleteSessionOptions {
-  sessionId: string;
+  sessionId: string
 }
 
 export interface SessionMessageSource {
-  sessionId: string;
-  messageId: string;
-  start: number;
-  end: number;
-  content: string;
+  sessionId: string
+  messageId: string
+  start: number
+  end: number
+  content: string
 }

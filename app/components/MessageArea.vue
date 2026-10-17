@@ -1,11 +1,9 @@
 <template>
-  <div>
-
-  </div>
+  <div></div>
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{
-  history: Message[],
+  history: Message[]
 }>()
 </script>

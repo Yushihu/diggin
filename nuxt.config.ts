@@ -5,6 +5,6 @@ export default defineNuxtConfig({
   modules: ['@element-plus/nuxt'],
   routeRules: {
     // Redirect the root path to /chat
-    '/': { redirect: '/chat' }
+    '/': { redirect: '/chat' },
   },
 })

@@ -6,10 +6,7 @@
       :to="session.href"
       class="menu-link-wrapper"
     >
-      <el-menu-item 
-        :key="session.id" 
-        :index="session.href"
-      >
+      <el-menu-item :key="session.id" :index="session.href">
         <span>{{ session.title }}</span>
       </el-menu-item>
     </NuxtLink>
@@ -21,17 +18,17 @@ const sessions = ref([
   {
     id: 0,
     title: 'New Session',
-    href: '/chat'
+    href: '/chat',
   },
   {
     id: 1,
     title: 'Session 1',
-    href: '/chat/1'
+    href: '/chat/1',
   },
   {
     id: 2,
     title: 'Session 2',
-    href: '/chat/2'
+    href: '/chat/2',
   },
 ])
 </script>
@@ -41,6 +38,6 @@ const sessions = ref([
   display: block;
   width: 100%;
   text-decoration: none; /* Removes the default underline from NuxtLink */
-  color: inherit;        /* Inherits the menu's text color */
+  color: inherit; /* Inherits the menu's text color */
 }
 </style>

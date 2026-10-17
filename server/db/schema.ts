@@ -15,10 +15,15 @@ export const sessions = sqliteTable('sessions', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
   userId: text('userId').notNull(),
-  sourceMessageId: text('sourceMessageId').references((): AnySQLiteColumn => messages.id, { onDelete: 'cascade' }),
+  sourceMessageId: text('sourceMessageId').references(
+    (): AnySQLiteColumn => messages.id,
+    { onDelete: 'cascade' },
+  ),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
-  contextMessages: text('contextMessages', { mode: 'json' }).$type<ContextMessage[]>(),
+  contextMessages: text('contextMessages', { mode: 'json' }).$type<
+    ContextMessage[]
+  >(),
 })
 
 export const messages = sqliteTable('messages', {
@@ -45,17 +50,20 @@ export const toolCalls = sqliteTable('tool_calls', {
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })
 
-export const toolCallsRelations = defineRelations({ messages, toolCalls }, (r) => ({
-  messages: {
+export const toolCallsRelations = defineRelations(
+  { messages, toolCalls },
+  (r) => ({
+    messages: {
       toolCalls: r.many.toolCalls(),
-  },
-  toolCalls: {
+    },
+    toolCalls: {
       message: r.one.messages({
         from: r.toolCalls.messageId,
         to: r.messages.id,
       }),
-  }
-}))
+    },
+  }),
+)
 
 export type Session = typeof sessions.$inferSelect
 export type NewSession = typeof sessions.$inferInsert
