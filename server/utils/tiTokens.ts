@@ -1,1 +1,2 @@
-export const DB = 'DB'
+export const dbToken = 'db'
+export const sessionServiceToken = 'sessionService'

@@ -1,7 +1,7 @@
 import { defineRelations } from 'drizzle-orm'
 import type { ModelMessage } from 'ai'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+import type { AnySQLiteColumn, SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 export type SourceSelection = {
   start: number
@@ -14,11 +14,12 @@ export type ContextMessage = ModelMessage
 export const sessions = sqliteTable('sessions', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
-  userId: text('userId').notNull(),
+  // userId: text('userId').notNull(),
   sourceMessageId: text('sourceMessageId').references(
     (): AnySQLiteColumn => messages.id,
     { onDelete: 'cascade' },
   ),
+  sourceInfo: text('sourceInfo', { mode: 'json' }).$type<{ start: number, end: number, content: string }>(),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
   contextMessages: text('contextMessages', { mode: 'json' }).$type<
@@ -65,9 +66,9 @@ export const toolCallsRelations = defineRelations(
   }),
 )
 
-export type Session = typeof sessions.$inferSelect
-export type NewSession = typeof sessions.$inferInsert
-export type Message = typeof messages.$inferSelect
-export type NewMessage = typeof messages.$inferInsert
-export type ToolCall = typeof toolCalls.$inferSelect
-export type NewToolCall = typeof toolCalls.$inferInsert
+export type SessionRow = typeof sessions.$inferSelect
+export type NewSessionRow = typeof sessions.$inferInsert
+export type MessageRow = typeof messages.$inferSelect
+export type NewMessageRow = typeof messages.$inferInsert
+export type ToolCallRow = typeof toolCalls.$inferSelect
+export type NewToolCallRow = typeof toolCalls.$inferInsert

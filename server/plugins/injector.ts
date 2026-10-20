@@ -1,10 +1,7 @@
-import { createInjector } from 'typed-inject'
-import { db } from '../db/db'
-import { SessionService } from '../services/SessionService'
+import { buildInjector } from "../di/init"
 
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('request', (event) => {
-    event.context.injector = createInjector().provideValue(DB, db)
-    const ij = createInjector().provideValue(DB, db)
+    event.context.injector = buildInjector()
   })
 })

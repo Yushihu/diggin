@@ -1,10 +1,11 @@
 // create a new session
-
-import { Injector } from 'typed-inject'
-
 export default defineEventHandler(async (event) => {
   const body = await readBody<CreateSessionOptions>(event)
-  const injector: Injector = event.context.injector
+  const session = await withTransaction(event, () => {
+    const sessionService = event.context.injector.resolve(sessionServiceToken)
+    const result = sessionService.createSession(body)
+    return result.session
+  })
 
   return { session }
 })

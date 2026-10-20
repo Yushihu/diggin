@@ -1,12 +1,14 @@
+import type { ModelMessage } from "ai"
+
 export interface Session {
   id: string
   title: string
-  userId: string
+  // userId: string
   createdAt: Date
   updatedAt: Date
   // Persisted via the messages table; not a native SQLite column.
-  context?: Message[]
-  source?: SessionMessageSource[]
+  context?: ModelMessage[]
+  source?: SessionMessageSource
 }
 
 export interface FetchSessionOptions {
@@ -14,13 +16,12 @@ export interface FetchSessionOptions {
 }
 
 export interface SearchSessionsOptions {
-  sessionId?: string
   messageId?: string | null
   limit?: number
   offset?: number
 }
 
-export interface SearchSessionsResult {
+export interface SearchSessionsResponse {
   sessions: Session[]
 }
 
@@ -30,6 +31,10 @@ export interface CreateSessionOptions {
 }
 
 export interface CreateSessionResponse {
+  session: Session
+}
+
+export interface GetSessionResponse {
   session: Session
 }
 

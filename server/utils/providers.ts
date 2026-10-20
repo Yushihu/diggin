@@ -1,18 +1,17 @@
-import { Injector } from 'typed-inject'
 import type { H3Event } from 'h3'
-import { SqlClient } from '../db/db'
+import { SqlClient } from '../types/db'
+import { AnyARecord } from 'node:dns'
 
-export function provideValue(event: H3Event, key: string, value: any): void {
-  event.context.injector = event.context.injector.provideValue(key, value)
-}
 
-export function getInjector(event: H3Event): Injector<{ DB: SqlClient }> {
-  return event.context.injector
-}
-
-export function withTransaction(event: H3Event): void {
-  const db = getInjector(event).resolve(DB)
-  db.transaction((tx) => {
-    provideValue(event, TX, tx)
-  })
+export function withTransaction<T>(event: H3Event, fn: () => T extends Promise<any> ? never : T): T {
+  const pre = event.context.injector
+  const db = pre.resolve(dbToken)
+  try {
+    return db.transaction((tx) => {
+      event.context.injector = pre.provideValue(dbToken, tx as unknown as SqlClient)
+      return fn()
+    })
+  } finally {
+    event.context.injector = pre
+  }
 }
