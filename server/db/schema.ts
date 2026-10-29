@@ -1,7 +1,8 @@
 import { defineRelations } from 'drizzle-orm'
 import type { ModelMessage } from 'ai'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import type { AnySQLiteColumn, SQLiteColumn } from 'drizzle-orm/sqlite-core'
+import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
+// import { ProviderType } from '../../shared/types/config'
 
 export type SourceSelection = {
   start: number
@@ -45,8 +46,8 @@ export const toolCalls = sqliteTable('tool_calls', {
     .references(() => messages.id, { onDelete: 'cascade' }),
   toolCallId: text('toolCallId').notNull(),
   toolName: text('toolName').notNull(),
-  input: text('input', { mode: 'json' }).notNull(),
-  output: text('output', { mode: 'json' }),
+  input: text('input', { mode: 'json' }).notNull().$type<JSONValue>(),
+  output: text('output', { mode: 'json' }).$type<JSONValue>(),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })
@@ -66,9 +67,20 @@ export const toolCallsRelations = defineRelations(
   }),
 )
 
+export const providers = sqliteTable('ai_providers', {
+  id: text('id').primaryKey(),
+  type: text('type', { enum: ['openai', 'anthropic'] }).$type<ProviderType>().notNull(),
+  model: text('model').notNull(),
+  url: text('url').notNull(),
+  apiKey: text('apiKey').notNull(),
+  createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
+})
+
 export type SessionRow = typeof sessions.$inferSelect
 export type NewSessionRow = typeof sessions.$inferInsert
 export type MessageRow = typeof messages.$inferSelect
 export type NewMessageRow = typeof messages.$inferInsert
 export type ToolCallRow = typeof toolCalls.$inferSelect
 export type NewToolCallRow = typeof toolCalls.$inferInsert
+export type ProviderRow = typeof providers.$inferSelect

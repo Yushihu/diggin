@@ -1,14 +1,23 @@
 import { eq, desc, isNull } from 'drizzle-orm';
+import { streamText, type ModelMessage } from 'ai'
 
-import { messages, sessions } from "../db/schema"
-import { SqlClient } from "../types/db"
+import { messages, sessions, toolCalls } from "../db/schema"
+import type { SqlClient } from "../types/db"
+import { AiConfigService } from './AiConfigService'
+import { aiConfigServiceToken, dbToken } from '../utils/tiTokens'
+import {
+  dumpMessageRow,
+  dumpSessionRow,
+  dumpToolCallRow,
+} from '../utils/converter'
 
 export class SessionService {
   constructor(
     private db: SqlClient,
+    private aiConfigService: AiConfigService,
   ) {}
 
-  static inject = [dbToken] as const
+  static inject = [dbToken, aiConfigServiceToken] as const
 
   createSession(
     options: CreateSessionOptions,
@@ -33,7 +42,7 @@ export class SessionService {
       contextMessages: [],
     }
 
-    this.db.insert(sessions).values(row)
+    this.db.insert(sessions).values(row).run()
     const session = dumpSessionRow(row)
 
     return { session }
@@ -57,23 +66,6 @@ export class SessionService {
     return { session: dumpSessionRow(row) }
   }
 
-  addMessage({
-    sessionId,
-    message,
-  }: {
-    sessionId: string
-    message: Message
-  }) {
-    this.db.insert(messages).values({
-      id: message.id,
-      sessionId,
-      role: message.role,
-      content: message.content,
-      createdAt: message.createdAt,
-      updatedAt: message.updatedAt,
-    })
-  }
-
   getMessages({
     sessionId,
     limit,
@@ -84,12 +76,27 @@ export class SessionService {
     offset: number
   }) {
     // Implementation for retrieving messages
-    const msg = this.db.select().from(messages)
+    const result = this.db.select().from(messages).leftJoin(toolCalls, eq(messages.id, toolCalls.messageId))
       .where(eq(messages.sessionId, sessionId))
       .orderBy(desc(messages.createdAt))
       .limit(limit).offset(offset)
       .all()
-    return { messages: msg }
+
+    const map = new Map<string, Message>()
+    const list: Message[] = []
+    for (const { messages, tool_calls } of result) {
+      let msg = map.get(messages.id)
+      if (!msg) {
+        msg = dumpMessageRow({row: messages})
+        map.set(messages.id, msg)
+      }
+      if (tool_calls) {
+        msg.toolCalls.push(dumpToolCallRow(tool_calls))
+      }
+      list.push(msg)
+    }
+
+    return { messages: list }
   }
 
   searchSessions({
@@ -113,5 +120,61 @@ export class SessionService {
       .limit(limit || 10).offset(offset || 0).all()
     const sessionsList = rows.map(dumpSessionRow)
     return { sessions: sessionsList }
+  }
+
+  async chat(options: ChatOptions) {
+    const { session } = this.getSession(options)
+    const userContextMessage: ModelMessage = {
+      role: 'user',
+      content: options.message,
+    }
+    const contextMessages = [...(session.context ?? []), userContextMessage]
+    const now = new Date()
+    const userMessage = {
+      id: crypto.randomUUID(),
+      sessionId: session.id,
+      role: 'user' as const,
+      content: options.message,
+      createdAt: now,
+      updatedAt: now,
+    }
+    const model = this.aiConfigService.getModel(options.providerId)
+
+    const result = streamText({
+      model,
+      prompt: contextMessages,
+      onFinish: async ({ text, finishReason }) => {
+        if (finishReason === 'error' || finishReason === 'interrupted') {
+          return
+        }
+
+        const assistantContextMessage: ModelMessage = {
+          role: 'assistant',
+          content: [{ type: 'text', text }],
+        }
+        const updatedAt = new Date()
+        const assistantMessage = {
+          id: crypto.randomUUID(),
+          sessionId: session.id,
+          role: 'assistant' as const,
+          content: text,
+          createdAt: updatedAt,
+          updatedAt,
+        }
+
+        this.db.transaction((tx) => {
+          tx.insert(messages).values([userMessage, assistantMessage]).run()
+          tx.update(sessions)
+            .set({
+              contextMessages: [...contextMessages, assistantContextMessage],
+              updatedAt,
+            })
+            .where(eq(sessions.id, session.id))
+            .run()
+        })
+      },
+    })
+
+    return result
   }
 }

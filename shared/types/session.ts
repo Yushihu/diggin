@@ -49,3 +49,9 @@ export interface SessionMessageSource {
   end: number
   content: string
 }
+
+export interface ChatOptions {
+  message: string
+  sessionId: string
+  providerId: string
+}

@@ -1,0 +1,19 @@
+import { createUIMessageStreamResponse, toUIMessageChunk, toUIMessageStream } from "ai"
+
+export default defineEventHandler(async (event) => {
+  const sessionId = getRouterParam(event, 'id')
+
+  if (!sessionId) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Missing sessionId',
+    })
+  }
+
+  const options: ChatOptions = await readBody(event)
+  const sessionService = event.context.injector.resolve(sessionServiceToken)
+  const result = await sessionService.chat(options)
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream })
+  })
+})

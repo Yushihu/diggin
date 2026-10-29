@@ -14,8 +14,8 @@ export interface ToolCall {
   id: number
   messageId: string
   toolName: string
-  input: Record<string, unknown>
-  output: Record<string, unknown>
+  input: JSONValue
+  output: JSONValue
   createdAt: Date
   updatedAt: Date
 }
