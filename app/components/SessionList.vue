@@ -1,12 +1,26 @@
 <template>
-  <el-menu>
+  <el-menu :default-active="route.path">
+    <NuxtLink to="/chat" class="menu-link-wrapper">
+      <el-menu-item index="/chat">
+        <span>New Session</span>
+      </el-menu-item>
+    </NuxtLink>
+    <el-menu-item v-if="pending" index="loading" disabled>
+      Loading sessions...
+    </el-menu-item>
+    <el-menu-item v-else-if="error" index="error" disabled>
+      Failed to load sessions: {{ error.message }}
+    </el-menu-item>
+    <el-menu-item v-else-if="sessions.length === 0" index="empty" disabled>
+      No sessions yet
+    </el-menu-item>
     <NuxtLink
       v-for="session in sessions"
       :key="session.id"
-      :to="session.href"
+      :to="`/chat/${session.id}`"
       class="menu-link-wrapper"
     >
-      <el-menu-item :key="session.id" :index="session.href">
+      <el-menu-item :index="`/chat/${session.id}`">
         <span>{{ session.title }}</span>
       </el-menu-item>
     </NuxtLink>
@@ -14,23 +28,9 @@
 </template>
 
 <script setup lang="ts">
-const sessions = ref([
-  {
-    id: 0,
-    title: 'New Session',
-    href: '/chat',
-  },
-  {
-    id: 1,
-    title: 'Session 1',
-    href: '/chat/1',
-  },
-  {
-    id: 2,
-    title: 'Session 2',
-    href: '/chat/2',
-  },
-])
+const route = useRoute()
+const { data, error, pending } = await useFetchSessions({})
+const sessions = computed(() => data.value?.sessions ?? [])
 </script>
 
 <style scoped>

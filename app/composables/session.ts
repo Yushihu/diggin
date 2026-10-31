@@ -1,3 +1,9 @@
+export function useFetchSessions(options: SearchSessionsOptions) {
+  return useFetch<SearchSessionsResponse>('/api/sessions', {
+    query: options,
+  })
+}
+
 export function useFetchMessages(props: FetchMessagesOptions) {
   return useFetch<FetchMessagesResponse>('/api/messages', {
     method: 'GET',
@@ -7,13 +13,6 @@ export function useFetchMessages(props: FetchMessagesOptions) {
 
 export function useNewSession(props: CreateSessionOptions) {
   return useFetch<CreateSessionResponse>('/api/sessions', {
-    method: 'POST',
-    body: props,
-  })
-}
-
-export function useSendMessage(props: SendMessageOptions) {
-  return useFetch<SendMessageResponse>('/api/messages', {
     method: 'POST',
     body: props,
   })
