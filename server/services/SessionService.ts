@@ -9,6 +9,7 @@ import {
   dumpMessageRow,
   dumpSessionRow,
   dumpToolCallRow,
+  toModelMessage,
 } from '../utils/converter'
 
 export class SessionService {
@@ -124,11 +125,6 @@ export class SessionService {
 
   async chat(options: ChatOptions) {
     const { session } = this.getSession(options)
-    const userContextMessage: ModelMessage = {
-      role: 'user',
-      content: options.message,
-    }
-    const contextMessages = [...(session.context ?? []), userContextMessage]
     const now = new Date()
     const userMessage = {
       id: crypto.randomUUID(),
@@ -138,6 +134,8 @@ export class SessionService {
       createdAt: now,
       updatedAt: now,
     }
+    const userContextMessage = toModelMessage(userMessage)
+    const contextMessages = [...(session.context ?? []), userContextMessage]
     const model = this.aiConfigService.getModel(options.providerId)
 
     const result = streamText({

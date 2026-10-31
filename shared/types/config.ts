@@ -8,4 +8,14 @@ export interface Provider {
   updatedAt: Date;
 }
 
+export interface ProviderOption {
+  id: string;
+  type: ProviderType;
+  model: string;
+}
+
+export interface ProviderListResponse {
+  providers: ProviderOption[];
+}
+
 export type ProviderType = 'openai' | 'anthropic';

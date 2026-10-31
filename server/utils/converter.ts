@@ -1,5 +1,15 @@
-import { ModelMessage } from "ai";
+import type { ModelMessage } from "ai";
 import { MessageRow, SessionRow, ToolCallRow } from "../db/schema";
+import type { Message } from "../../shared/types/message";
+
+export function toModelMessage(
+  message: Pick<Message, "role" | "content">,
+): ModelMessage {
+  return {
+    role: message.role,
+    content: message.content,
+  };
+}
 
 export function dumpSessionRow(session: SessionRow): Session {
   return {
