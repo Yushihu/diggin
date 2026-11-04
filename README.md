@@ -72,4 +72,14 @@ yarn preview
 bun run preview
 ```
 
+## AI providers
+
+The application seeds OpenAI and Anthropic provider presets into the database
+when the AI configuration service initializes. The presets use default model
+IDs and API URLs, and start with an empty API key. Add providers from the
+provider selector, or edit the selected provider to configure its model, URL,
+and API key. Existing API keys are kept when the edit form is submitted with
+the API key field blank. API keys are not included in provider list or mutation
+responses. Built-in provider records can be edited but cannot be deleted.
+
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.

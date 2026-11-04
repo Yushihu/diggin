@@ -1,11 +1,7 @@
 <template>
   <div>
     <NuxtLayout name="chat">
-      <p>hello, Diggin!</p>
+      <ChatBox />
     </NuxtLayout>
   </div>
 </template>
-
-<script setup lang="ts">
-function initSessionAndSendMessage() {}
-</script>

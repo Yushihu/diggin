@@ -1,5 +1,10 @@
 <template>
   <div class="chat-box">
+    <el-breadcrumb separator="/">
+      <el-breadcrumb-item to="/chat">Sessions</el-breadcrumb-item>
+      <el-breadcrumb-item>{{ session?.title ?? 'New Session' }}</el-breadcrumb-item>
+    </el-breadcrumb>
+
     <MessageArea :history="history" />
 
     <el-alert
@@ -94,7 +99,8 @@ function getErrorMessage(error: unknown): string {
 .chat-box {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
   gap: 1rem;
-  height: 100%;
 }
 </style>

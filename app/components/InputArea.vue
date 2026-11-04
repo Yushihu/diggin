@@ -1,22 +1,33 @@
 <template>
-  <el-form label-position="top" aria-label="Send a message" @submit.prevent="submitMessage">
-    <el-form-item label="Provider">
+  <el-form
+    class="input-form"
+    label-position="top"
+    aria-label="Send a message"
+    @submit.prevent="submitMessage"
+  >
+    <div class="provider-controls">
       <el-select
         :model-value="providerId"
-        :disabled="disabled || providersPending || providers.length === 0"
+        :disabled="providersPending"
         :loading="providersPending"
         placeholder="Select a provider"
-        style="width: 100%"
-        @update:model-value="emit('update:providerId', $event)"
+        @update:model-value="handleProviderChange"
       >
         <el-option
           v-for="provider in providers"
           :key="provider.id"
-          :label="`${provider.type} · ${provider.model}`"
+          :label="`${provider.id} · ${provider.type} · ${provider.model}`"
           :value="provider.id"
         />
       </el-select>
-    </el-form-item>
+      <el-button
+        :disabled="providersPending"
+        @click="providerSettingsVisible = true"
+      >
+        Provider settings
+      </el-button>
+    </div>
+
     <el-alert
       v-if="providersError"
       title="Unable to load providers."
@@ -25,23 +36,29 @@
       show-icon
       :closable="false"
     />
-    <el-text v-else-if="!providersPending && providers.length === 0" type="info">
+    <el-text
+      v-else-if="!providersPending && providers.length === 0"
+      type="info"
+    >
       No providers configured.
     </el-text>
-    <el-form-item label="Your message">
-      <el-input
-        id="message-input"
-        v-model="draft"
-        name="message"
-        type="textarea"
-        :disabled="disabled"
-        :autosize="{ minRows: 3, maxRows: 8 }"
-        placeholder="Write a message..."
-        @keydown.ctrl.enter.prevent="submitMessage"
-        @keydown.meta.enter.prevent="submitMessage"
-      />
-    </el-form-item>
-    <el-form-item>
+
+    <el-input
+      id="message-input"
+      v-model="draft"
+      name="message"
+      type="textarea"
+      :disabled="disabled"
+      :autosize="{ minRows: 3, maxRows: 8 }"
+      placeholder="Write a message..."
+      @keydown.ctrl.enter.prevent="submitMessage"
+      @keydown.meta.enter.prevent="submitMessage"
+    />
+
+    <div class="composer-actions">
+      <el-text type="info" size="small">
+        Press Ctrl+Enter or ⌘+Enter to send.
+      </el-text>
       <el-button
         type="primary"
         native-type="submit"
@@ -49,10 +66,15 @@
       >
         Send
       </el-button>
-    </el-form-item>
-    <el-text type="info" size="small">
-      Press Ctrl+Enter or ⌘+Enter to send.
-    </el-text>
+    </div>
+
+    <ProviderSettingsDrawer
+      v-model="providerSettingsVisible"
+      :providers="providers"
+      :pending="providersPending"
+      :error="providersError?.message"
+      @saved="refreshProviders"
+    />
   </el-form>
 </template>
 
@@ -63,13 +85,16 @@ const emit = defineEmits<{
   submit: [message: string]
 }>()
 
-const props = withDefaults(defineProps<{
-  modelValue?: string
-  providerId?: string
-  disabled?: boolean
-}>(), {
-  modelValue: '',
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string
+    providerId?: string
+    disabled?: boolean
+  }>(),
+  {
+    modelValue: '',
+  },
+)
 
 const draft = computed({
   get: () => props.modelValue,
@@ -81,8 +106,19 @@ const {
   data: providerData,
   pending: providersPending,
   error: providersError,
+  refresh: reloadProviderList,
 } = useFetchProviders()
 const providers = computed(() => providerData.value?.providers ?? [])
+const providerSettingsVisible = ref(false)
+
+function handleProviderChange(value: string) {
+  emit('update:providerId', value)
+}
+
+async function refreshProviders(providerId?: string) {
+  await reloadProviderList()
+  if (providerId) emit('update:providerId', providerId)
+}
 
 function submitMessage() {
   const message = draft.value.trim()
@@ -90,3 +126,28 @@ function submitMessage() {
   emit('submit', message)
 }
 </script>
+
+<style scoped>
+.input-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.provider-controls,
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.provider-controls .el-select {
+  flex: 0 1 18rem;
+  width: 18rem;
+}
+
+.composer-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+</style>

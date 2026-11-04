@@ -37,7 +37,7 @@ const sessions = computed(() => data.value?.sessions ?? [])
 .menu-link-wrapper {
   display: block;
   width: 100%;
-  text-decoration: none; /* Removes the default underline from NuxtLink */
-  color: inherit; /* Inherits the menu's text color */
+  text-decoration: none;
+  color: inherit;
 }
 </style>

@@ -4,6 +4,12 @@ export function useFetchSessions(options: SearchSessionsOptions) {
   })
 }
 
+export function useFetchSession({sessionId}: { sessionId: string }) {
+  return useFetch<GetSessionResponse>(
+    () => `/api/sessions/${encodeURIComponent(toValue(sessionId))}`,
+  )
+}
+
 export function useFetchMessages(props: FetchMessagesOptions) {
   return $fetch<FetchMessagesResponse>(
     `/api/sessions/${encodeURIComponent(props.sessionId)}/messages`,
