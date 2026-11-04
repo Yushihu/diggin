@@ -7,6 +7,7 @@
   >
     <div class="provider-controls">
       <el-select
+        ref="providerSelect"
         :model-value="providerId"
         :disabled="providersPending"
         :loading="providersPending"
@@ -19,13 +20,17 @@
           :label="`${provider.id} · ${provider.type} · ${provider.model}`"
           :value="provider.id"
         />
+        <template #footer>
+          <el-button
+            link
+            class="provider-settings-button"
+            :disabled="providersPending"
+            @click="openProviderSettings"
+          >
+            Provider settings
+          </el-button>
+        </template>
       </el-select>
-      <el-button
-        :disabled="providersPending"
-        @click="providerSettingsVisible = true"
-      >
-        Provider settings
-      </el-button>
     </div>
 
     <el-alert
@@ -102,6 +107,7 @@ const draft = computed({
 })
 const providerId = computed(() => props.providerId ?? '')
 const canSubmit = computed(() => draft.value.trim().length > 0)
+const providerSelect = ref<{ toggleMenu: (event?: Event) => void }>()
 const {
   data: providerData,
   pending: providersPending,
@@ -110,6 +116,11 @@ const {
 } = useFetchProviders()
 const providers = computed(() => providerData.value?.providers ?? [])
 const providerSettingsVisible = ref(false)
+
+function openProviderSettings() {
+  providerSelect.value?.toggleMenu()
+  providerSettingsVisible.value = true
+}
 
 function handleProviderChange(value: string) {
   emit('update:providerId', value)
@@ -144,6 +155,11 @@ function submitMessage() {
 .provider-controls .el-select {
   flex: 0 1 18rem;
   width: 18rem;
+}
+
+.provider-settings-button {
+  width: 100%;
+  justify-content: flex-start;
 }
 
 .composer-actions {
