@@ -29,8 +29,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { data, error, pending } = await useFetchSessions({})
-const sessions = computed(() => data.value?.sessions ?? [])
+const { sessions, error, pending } = useLoadSessions()
 </script>
 
 <style scoped>

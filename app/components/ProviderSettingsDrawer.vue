@@ -226,8 +226,8 @@ async function saveProvider() {
   saving.value = true
   try {
     const saved = editingProvider.value
-      ? await useUpdateProvider({ ...options, ...(apiKey ? { apiKey } : {}) })
-      : await useCreateProvider({ ...options, apiKey })
+      ? await updateProvider({ ...options, ...(apiKey ? { apiKey } : {}) })
+      : await createProvider({ ...options, apiKey })
     emit('saved', saved.provider.id)
     view.value = 'list'
   } catch (error) {

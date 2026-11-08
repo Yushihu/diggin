@@ -20,7 +20,7 @@
     <InputArea
       v-model="draft"
       v-model:provider-id="providerId"
-      :disabled="!session || loadingHistory || isSending"
+      :disabled="loadingHistory || isSending"
       @submit="sendMessage"
     />
     <el-text v-if="isSending" type="info">Waiting for a response...</el-text>
@@ -32,12 +32,18 @@ const props = defineProps<{
   session?: Session
 }>()
 
+const sessions = useSessionsState()
 const history = ref<Message[]>([])
 const draft = ref('')
 const providerId = ref('')
 const loadingHistory = ref(false)
 const isSending = ref(false)
 const errorMessage = ref('')
+const pendingInitialMessage = useState<{
+  sessionId: string
+  message: string
+  providerId: string
+} | null>('pending-initial-chat-message', () => null)
 
 watch(
   () => props.session?.id,
@@ -46,9 +52,21 @@ watch(
     errorMessage.value = ''
     if (!sessionId) return
 
+    const pending = pendingInitialMessage.value
+    if (pending?.sessionId === sessionId) {
+      pendingInitialMessage.value = null
+      providerId.value = pending.providerId
+      await sendMessageToSession(
+        pending.message,
+        sessionId,
+        pending.providerId,
+      )
+      return
+    }
+
     loadingHistory.value = true
     try {
-      const result = await useFetchMessages({ sessionId })
+      const result = await fetchMessages({ sessionId })
       if (props.session?.id === sessionId) {
         history.value = result.messages
         draft.value = ''
@@ -67,24 +85,56 @@ watch(
 )
 
 async function sendMessage(message: string) {
-  const sessionId = props.session?.id
-  if (!sessionId || !providerId.value || isSending.value) return
+  if (!providerId.value || isSending.value) return
 
+  const sessionId = props.session?.id
+  if (!sessionId) {
+    errorMessage.value = ''
+    isSending.value = true
+    try {
+      const { session } = await createSession({})
+      sessions.value.unshift(session)
+      pendingInitialMessage.value = {
+        sessionId: session.id,
+        message,
+        providerId: providerId.value,
+      }
+      await navigateTo(`/chat/${encodeURIComponent(session.id)}`)
+    } catch (error) {
+      pendingInitialMessage.value = null
+      errorMessage.value = getErrorMessage(error)
+    } finally {
+      isSending.value = false
+    }
+    return
+  }
+
+  await sendMessageToSession(message, sessionId, providerId.value)
+}
+
+async function sendMessageToSession(
+  message: string,
+  sessionId: string,
+  selectedProviderId: string,
+) {
   errorMessage.value = ''
   isSending.value = true
   try {
-    await useSendChatMessage({
+    await sendChatMessage({
       message,
       sessionId,
-      providerId: providerId.value,
+      providerId: selectedProviderId,
     })
-    const result = await useFetchMessages({ sessionId })
+    const result = await fetchMessages({ sessionId })
     if (props.session?.id === sessionId) {
       history.value = result.messages
       draft.value = ''
     }
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    if (props.session?.id === sessionId) {
+      draft.value = message
+      errorMessage.value = getErrorMessage(error)
+    }
   } finally {
     isSending.value = false
   }

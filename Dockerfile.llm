@@ -1,20 +1,16 @@
-FROM vllm/vllm-openai:latest
+FROM lmsysorg/sglang:latest-runtime
 
-ENV MODEL=google/gemma-4-E2B-it
-ENV PORT=8000
-ENV MAX_MODEL_LEN=8192
-ENV GPU_MEMORY_UTILIZATION=0.7
+ARG MODEL_ID=google/gemma-4-E2B-it
+ENV MODEL=${MODEL_ID}
+ENV SGLANG_PORT=30000
+ENV HF_TOKEN=
 
-EXPOSE ${PORT}
+WORKDIR /workspace
 
-ENTRYPOINT ["vllm", "serve"]
+ENTRYPOINT ["python3", "-m", "sglang.launch_server"]
 CMD [ \
-  "google/gemma-4-E2B-it", \
+  "--model-path", "google/gemma-4-E2B-it", \
   "--host", "0.0.0.0", \
-  "--port", "8000", \
-  "--dtype", "float16", \
-  "--max-model-len", "8192", \
-  "--gpu-memory-utilization", "0.7", \
-  "--trust-remote-code", \
-  "--enable-chunked-prefill" \
+  "--port", "30000", \
+  "--served-model-name", "gemma-4-e2b-it" \
 ]
