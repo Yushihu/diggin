@@ -5,7 +5,7 @@
       <el-breadcrumb-item>{{ session?.title ?? 'New Session' }}</el-breadcrumb-item>
     </el-breadcrumb>
 
-    <MessageArea :history="history" />
+    <MessageArea :messages="messages" />
 
     <el-alert
       v-if="errorMessage"
@@ -23,17 +23,21 @@
       :disabled="loadingHistory || isSending"
       @submit="sendMessage"
     />
-    <el-text v-if="isSending" type="info">Waiting for a response...</el-text>
+    <el-text v-if="isSending" type="info">
+      {{ status === 'streaming' ? 'Generating response...' : 'Waiting for a response...' }}
+    </el-text>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useChat } from '@ai-sdk/vue'
+import { DefaultChatTransport, type UIMessage } from 'ai'
+
 const props = defineProps<{
   session?: Session
 }>()
 
 const sessions = useSessionsState()
-const history = ref<Message[]>([])
 const draft = ref('')
 const providerId = ref('')
 const loadingHistory = ref(false)
@@ -45,10 +49,29 @@ const pendingInitialMessage = useState<{
   providerId: string
 } | null>('pending-initial-chat-message', () => null)
 
+const {
+  messages,
+  sendMessage: sendChatMessage,
+  status,
+  error,
+  clearError,
+} = useChat(() => {
+  const sessionId = props.session?.id ?? ''
+  return {
+    id: props.session?.id ?? 'new-session',
+    transport: new DefaultChatTransport({
+      api: `/api/sessions/${encodeURIComponent(sessionId)}/messages`,
+    }),
+    onError: (chatError) => {
+      errorMessage.value = getErrorMessage(chatError)
+    },
+  }
+})
+
 watch(
   () => props.session?.id,
   async (sessionId) => {
-    history.value = []
+    messages.value = []
     errorMessage.value = ''
     if (!sessionId) return
 
@@ -68,7 +91,7 @@ watch(
     try {
       const result = await fetchMessages({ sessionId })
       if (props.session?.id === sessionId) {
-        history.value = result.messages
+        messages.value = result.messages.map(toUIMessage)
         draft.value = ''
       }
     } catch (error) {
@@ -118,17 +141,26 @@ async function sendMessageToSession(
   selectedProviderId: string,
 ) {
   errorMessage.value = ''
+  clearError()
   isSending.value = true
   try {
-    await sendChatMessage({
-      message,
-      sessionId,
-      providerId: selectedProviderId,
-    })
-    const result = await fetchMessages({ sessionId })
+    await sendChatMessage(
+      { text: message },
+      {
+        body: {
+          message,
+          sessionId,
+          providerId: selectedProviderId,
+        },
+      },
+    )
     if (props.session?.id === sessionId) {
-      history.value = result.messages
-      draft.value = ''
+      if (status.value === 'error') {
+        draft.value = message
+        errorMessage.value = error.value?.message ?? 'Chat request failed.'
+      } else {
+        draft.value = ''
+      }
     }
   } catch (error) {
     if (props.session?.id === sessionId) {
@@ -142,6 +174,14 @@ async function sendMessageToSession(
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
+}
+
+function toUIMessage(message: Message): UIMessage {
+  return {
+    id: message.id,
+    role: message.role,
+    parts: [{ type: 'text', text: message.content }],
+  }
 }
 </script>
 

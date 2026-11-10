@@ -1,4 +1,4 @@
-import { createUIMessageStreamResponse, toUIMessageChunk, toUIMessageStream } from "ai"
+import { createUIMessageStreamResponse, toUIMessageStream } from 'ai'
 
 export default defineEventHandler(async (event) => {
   const sessionId = getRouterParam(event, 'id')
@@ -14,6 +14,6 @@ export default defineEventHandler(async (event) => {
   const sessionService = event.context.injector.resolve(sessionServiceToken)
   const result = await sessionService.chat(options)
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream })
+    stream: toUIMessageStream({ stream: result.stream }),
   })
 })

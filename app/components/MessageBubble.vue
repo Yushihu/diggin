@@ -2,15 +2,24 @@
   <div class="message-row" :class="`message-row--${message.role}`">
     <article class="message">
       <h2 class="message__role">{{ message.role }}</h2>
-      <p class="message__content">{{ message.content }}</p>
+      <p class="message__content">{{ content }}</p>
     </article>
   </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  message: Message
+import type { UIMessage } from 'ai'
+
+const props = defineProps<{
+  message: UIMessage
 }>()
+
+const content = computed(() =>
+  props.message.parts
+    .filter((part) => part.type === 'text')
+    .map((part) => part.text)
+    .join(''),
+)
 </script>
 
 <style scoped>

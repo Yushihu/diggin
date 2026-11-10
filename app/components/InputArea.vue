@@ -56,13 +56,12 @@
       :disabled="disabled"
       :autosize="{ minRows: 3, maxRows: 8 }"
       placeholder="Write a message..."
-      @keydown.ctrl.enter.prevent="submitMessage"
-      @keydown.meta.enter.prevent="submitMessage"
+      @keydown="handleMessageKeydown"
     />
 
     <div class="composer-actions">
       <el-text type="info" size="small">
-        Press Ctrl+Enter or ⌘+Enter to send.
+        Press Enter to send, Alt+Enter for a new line.
       </el-text>
       <el-button
         type="primary"
@@ -124,6 +123,13 @@ function openProviderSettings() {
 
 function handleProviderChange(value: string) {
   emit('update:providerId', value)
+}
+
+function handleMessageKeydown(event: Event | KeyboardEvent) {
+  if (!(event instanceof KeyboardEvent)) return
+  if (event.key !== 'Enter' || event.altKey || event.isComposing) return
+  event.preventDefault()
+  submitMessage()
 }
 
 async function refreshProviders(providerId?: string) {

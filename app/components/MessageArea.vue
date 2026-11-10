@@ -1,7 +1,11 @@
 <template>
-  <section class="message-area" aria-label="Conversation">
+  <section ref="messageArea" class="message-area" aria-label="Conversation">
     <div v-if="messages.length" class="message-list" aria-live="polite">
-      <div v-for="message in messages" :key="message.id" class="message-row">
+      <div
+        v-for="message in messages"
+        :key="message.id"
+        class="message-row"
+      >
         <MessageBubble :message="message" />
       </div>
     </div>
@@ -10,18 +14,29 @@
 </template>
 
 <script setup lang="ts">
-const { history } = defineProps<{
-  history: Message[]
-}>()
+import type { UIMessage } from 'ai'
 
-const messages = computed(() => [...history].reverse())
+const { messages } = defineProps<{
+  messages: UIMessage[]
+}>()
+const messageArea = ref<HTMLElement | null>(null)
+
+watch(
+  () => messages,
+  async () => {
+    await nextTick()
+    const area = messageArea.value
+    if (area) area.scrollTop = area.scrollHeight
+  },
+  { deep: true, flush: 'post', immediate: true },
+)
 </script>
 
 <style scoped>
 .message-area {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   min-height: 0;
   overflow-y: auto;

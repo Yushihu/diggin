@@ -79,7 +79,7 @@ export class SessionService {
     // Implementation for retrieving messages
     const result = this.db.select().from(messages).leftJoin(toolCalls, eq(messages.id, toolCalls.messageId))
       .where(eq(messages.sessionId, sessionId))
-      .orderBy(desc(messages.createdAt))
+      .orderBy(messages.createdAt)
       .limit(limit).offset(offset)
       .all()
 
