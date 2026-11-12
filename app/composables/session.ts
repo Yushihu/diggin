@@ -1,11 +1,13 @@
 
+import type { MaybeRefOrGetter } from 'vue'
+
 export function useFetchSessions(options: SearchSessionsOptions) {
   return useFetch<SearchSessionsResponse>('/api/sessions', {
     query: options,
   })
 }
 
-export function useFetchSession({sessionId}: { sessionId: string }) {
+export function useFetchSession({sessionId}: { sessionId: MaybeRefOrGetter<string> }) {
   return useFetch<GetSessionResponse>(
     () => `/api/sessions/${encodeURIComponent(toValue(sessionId))}`,
   )

@@ -6,7 +6,7 @@
         :key="message.id"
         class="message-row"
       >
-        <MessageBubble :message="message" />
+        <MessageBubble :message="message" :ref="(el) => message.role === 'user' && setLastUserMsg(el)" />
       </div>
     </div>
     <p v-else class="message-area__empty">No messages yet.</p>
@@ -19,17 +19,29 @@ import type { UIMessage } from 'ai'
 const { messages } = defineProps<{
   messages: UIMessage[]
 }>()
-const messageArea = ref<HTMLElement | null>(null)
+const lastUserMsg = ref<Element | null>(null)
+
+function setLastUserMsg(el: ElementRef) {
+  if (el === null || el instanceof Element) {
+    lastUserMsg.value = el 
+  } else {
+    lastUserMsg.value = el.$el as HTMLElement
+  }
+}
 
 watch(
   () => messages,
   async () => {
-    await nextTick()
-    const area = messageArea.value
-    if (area) area.scrollTop = area.scrollHeight
+    await nextTick(() => {
+      if (lastUserMsg.value) {
+        lastUserMsg.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
   },
-  { deep: true, flush: 'post', immediate: true },
+  // { deep: true, flush: 'post', immediate: true },
 )
+
+
 </script>
 
 <style scoped>

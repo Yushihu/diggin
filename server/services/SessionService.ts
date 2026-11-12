@@ -123,8 +123,8 @@ export class SessionService {
     return { sessions: sessionsList }
   }
 
-  async chat(options: ChatOptions) {
-    const { session } = this.getSession(options)
+  async chat(sessionId: string, options: ChatOptions) {
+    const { session } = this.getSession({ sessionId })
     const now = new Date()
     const userMessage = {
       id: crypto.randomUUID(),

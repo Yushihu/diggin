@@ -18,6 +18,10 @@
 </template>
 
 <style scoped>
+:global(body) {
+  margin: 0;
+}
+
 .chat-layout {
   height: 100vh;
 }
@@ -39,5 +43,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 </style>

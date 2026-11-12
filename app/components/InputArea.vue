@@ -8,11 +8,10 @@
     <div class="provider-controls">
       <el-select
         ref="providerSelect"
-        :model-value="providerId"
-        :disabled="providersPending"
+        v-model="options.providerId"
+        :disabled="providersPending || disabled"
         :loading="providersPending"
         placeholder="Select a provider"
-        @update:model-value="handleProviderChange"
       >
         <el-option
           v-for="provider in providers"
@@ -24,7 +23,7 @@
           <el-button
             link
             class="provider-settings-button"
-            :disabled="providersPending"
+            :disabled="providersPending || disabled"
             @click="openProviderSettings"
           >
             Provider settings
@@ -50,7 +49,7 @@
 
     <el-input
       id="message-input"
-      v-model="draft"
+      v-model="options.message"
       name="message"
       type="textarea"
       :disabled="disabled"
@@ -83,29 +82,17 @@
 </template>
 
 <script setup lang="ts">
+const options = defineModel<ChatOptions>({ required: true })
 const emit = defineEmits<{
-  'update:modelValue': [value: string]
-  'update:providerId': [value: string]
-  submit: [message: string]
+  submit: []
 }>()
 
-const props = withDefaults(
-  defineProps<{
-    modelValue?: string
-    providerId?: string
-    disabled?: boolean
-  }>(),
-  {
-    modelValue: '',
-  },
-)
+const props = defineProps<{
+  disabled?: boolean
+}>()
 
-const draft = computed({
-  get: () => props.modelValue,
-  set: (value: string) => emit('update:modelValue', value),
-})
-const providerId = computed(() => props.providerId ?? '')
-const canSubmit = computed(() => draft.value.trim().length > 0)
+const providerId = computed(() => options.value.providerId ?? '')
+const canSubmit = computed(() => options.value.message.trim().length > 0)
 const providerSelect = ref<{ toggleMenu: (event?: Event) => void }>()
 const {
   data: providerData,
@@ -121,10 +108,6 @@ function openProviderSettings() {
   providerSettingsVisible.value = true
 }
 
-function handleProviderChange(value: string) {
-  emit('update:providerId', value)
-}
-
 function handleMessageKeydown(event: Event | KeyboardEvent) {
   if (!(event instanceof KeyboardEvent)) return
   if (event.key !== 'Enter' || event.altKey || event.isComposing) return
@@ -134,13 +117,13 @@ function handleMessageKeydown(event: Event | KeyboardEvent) {
 
 async function refreshProviders(providerId?: string) {
   await reloadProviderList()
-  if (providerId) emit('update:providerId', providerId)
+  if (providerId) options.value.providerId = providerId
 }
 
 function submitMessage() {
-  const message = draft.value.trim()
+  const message = options.value.message.trim()
   if (!message || !providerId.value || props.disabled) return
-  emit('submit', message)
+  emit('submit')
 }
 </script>
 

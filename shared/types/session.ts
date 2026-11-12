@@ -52,6 +52,9 @@ export interface SessionMessageSource {
 
 export interface ChatOptions {
   message: string
-  sessionId: string
   providerId: string
+}
+
+export type PendingInitialMessage = ChatOptions & {
+  sessionId: string
 }
