@@ -1,25 +1,34 @@
 <template>
-  <section ref="messageArea" class="message-area" aria-label="Conversation">
-    <div v-if="messages.length" class="message-list" aria-live="polite">
-      <div
-        v-for="message in messages"
-        :key="message.id"
-        class="message-row"
-      >
-        <MessageBubble :message="message" :ref="(el) => message.role === 'user' && setLastUserMsg(el)" />
+  <div class="message-area-container">
+    <section ref="container" class="message-area" aria-label="Conversation" @scroll="onScroll">
+      <div v-if="messages.length" class="message-list" aria-live="polite">
+        <div
+          v-for="message in messages"
+          :key="message.id"
+          class="message-row"
+        >
+          <MessageBubble :message="message" :ref="(el) => message.role === 'user' && setLastUserMsg(el)" />
+        </div>
       </div>
+      <p v-else class="message-area__empty">No messages yet.</p>
+    </section>
+    <div v-if="showBottomButton" class="message-area__bottom-button">
+      <el-button :icon="Bottom" aria-label="Scroll to Bottom" @click="scrollToBottom" circle />
     </div>
-    <p v-else class="message-area__empty">No messages yet.</p>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { Bottom } from '@element-plus/icons-vue'
 import type { UIMessage } from 'ai'
 
 const { messages } = defineProps<{
   messages: UIMessage[]
 }>()
 const lastUserMsg = ref<Element | null>(null)
+const container = ref<Element | null>(null)
+const showBottomButton = ref(false)
+let scrollPostion = 0
 
 function setLastUserMsg(el: ElementRef) {
   if (el === null || el instanceof Element) {
@@ -41,10 +50,49 @@ watch(
   // { deep: true, flush: 'post', immediate: true },
 )
 
+function onScroll() {
+  if (container.value) {
+    const { scrollTop, scrollHeight, clientHeight } = container.value
+    scrollPostion = scrollTop
+    if (scrollHeight - scrollTop - clientHeight > 100) {
+      showBottomButton.value = true
+    } else {
+      showBottomButton.value = false
+    }
+  }
+}
+
+function scrollToBottom() {
+  if (container.value) {
+    container.value.scrollTop = container.value.scrollHeight
+  }
+}
+
+// onDeactivated(() => {
+//   console.log('onDeactivated container', container.value)
+//   if (container.value) {
+//     scrollPostion = container.value.scrollTop
+//     console.log('onDeactivated scrollPostion', scrollPostion)
+//   }
+// })
+
+onActivated(() => {
+  if (container.value) {
+    container.value.scrollTop = scrollPostion
+    console.log('onActivated scrollTop', scrollPostion)
+  }
+})
 
 </script>
 
 <style scoped>
+.message-area-container {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .message-area {
   flex: 1;
   display: flex;
@@ -73,5 +121,14 @@ watch(
   color: var(--el-text-color-secondary, #909399);
   text-align: center;
   margin: 0;
+}
+
+.message-area__bottom-button {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
 }
 </style>
