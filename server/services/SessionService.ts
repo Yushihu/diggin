@@ -117,7 +117,7 @@ export class SessionService {
 
     let rows = this.db.select().from(sessions)
       .where(whereClause())
-      .orderBy(desc(sessions.createdAt))
+      .orderBy(desc(sessions.updatedAt))
       .limit(limit || 10).offset(offset || 0).all()
     const sessionsList = rows.map(dumpSessionRow)
     return { sessions: sessionsList }
