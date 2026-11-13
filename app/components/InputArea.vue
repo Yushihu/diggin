@@ -60,7 +60,7 @@
 
     <div class="composer-actions">
       <el-text type="info" size="small">
-        Press Enter to send, Alt+Enter for a new line.
+        Press Enter to send, Shift+Enter for a new line.
       </el-text>
       <el-button
         type="primary"
@@ -110,7 +110,7 @@ function openProviderSettings() {
 
 function handleMessageKeydown(event: Event | KeyboardEvent) {
   if (!(event instanceof KeyboardEvent)) return
-  if (event.key !== 'Enter' || event.altKey || event.isComposing) return
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
   event.preventDefault()
   submitMessage()
 }

@@ -2,7 +2,7 @@
   <el-menu :default-active="route.path">
     <NuxtLink to="/chat" class="menu-link-wrapper">
       <el-menu-item index="/chat">
-        <span>New Session</span>
+        <span><el-icon><ElIconPlus /></el-icon>New Session</span>
       </el-menu-item>
     </NuxtLink>
     <el-menu-item v-if="pending" index="loading" disabled>
@@ -21,7 +21,7 @@
       class="menu-link-wrapper"
     >
       <el-menu-item :index="`/chat/${session.id}`">
-        <span>{{ session.title }}</span>
+        <span class="session-title">{{ session.title }}</span>
       </el-menu-item>
     </NuxtLink>
   </el-menu>
@@ -38,5 +38,13 @@ const { sessions, error, pending } = useLoadSessions()
   width: 100%;
   text-decoration: none;
   color: inherit;
+}
+
+.session-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>
