@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
 
   const options: ChatOptions = await readBody(event)
   const sessionService = event.context.injector.resolve(sessionServiceToken)
-  const result = await sessionService.chat(sessionId, options)
+  const result = await sessionService.chat({ sessionId, ...options })
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({ stream: result.stream }),
   })

@@ -123,7 +123,7 @@ export class SessionService {
     return { sessions: sessionsList }
   }
 
-  async chat(sessionId: string, options: ChatOptions) {
+  async chat({ sessionId, ...options }: { sessionId: string } & ChatOptions) {
     const { session } = this.getSession({ sessionId })
     const now = new Date()
     const userMessage = {
@@ -137,6 +137,14 @@ export class SessionService {
     const userContextMessage = toModelMessage(userMessage)
     const contextMessages = [...(session.context ?? []), userContextMessage]
     const model = this.aiConfigService.getModel(options.providerId)
+    const title = createTitle(options.message)
+    this.db.update(sessions)
+      .set({
+        title,
+        updatedAt: now,
+      })
+      .where(eq(sessions.id, session.id))
+      .run()
 
     const result = streamText({
       model,

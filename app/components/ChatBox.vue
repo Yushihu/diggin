@@ -2,7 +2,7 @@
   <div class="chat-box">
     <el-breadcrumb separator="/">
       <el-breadcrumb-item to="/chat">Sessions</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ session?.title ?? 'New Session' }}</el-breadcrumb-item>
+      <el-breadcrumb-item>{{ session.title || 'New Session' }}</el-breadcrumb-item>
     </el-breadcrumb>
 
     <MessageArea :messages="messages" :is-streaming="status === 'streaming'" />

@@ -42,7 +42,7 @@ async function createChatSession() {
   creatingSession.value = true
   errorMessage.value = ''
   try {
-    const { session } = await createSession({})
+    const { session } = await createSession({ title: createTitle(message) })
     sessions.value.unshift(session)
     pendingInitialMessage.value = {
       ...options.value,
