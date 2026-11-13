@@ -44,9 +44,9 @@ function setLastUserMsg(el: ElementRef) {
 }
 
 watch(
-  () => messages,
-  async () => {
-    await nextTick(() => {
+  () => messages.length,
+  () => {
+    nextTick(() => {
       if (lastUserMsg.value) {
         lastUserMsg.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
