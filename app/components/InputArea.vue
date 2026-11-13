@@ -82,6 +82,7 @@
 </template>
 
 <script setup lang="ts">
+const PROVIDER_PREFERENCE_KEY = 'diggin:providerId'
 const options = defineModel<ChatOptions>({ required: true })
 const emit = defineEmits<{
   submit: []
@@ -102,6 +103,19 @@ const {
 } = useFetchProviders()
 const providers = computed(() => providerData.value?.providers ?? [])
 const providerSettingsVisible = ref(false)
+
+watch(providerId, (id) => {
+  if (import.meta.client && id) {
+    localStorage.setItem(PROVIDER_PREFERENCE_KEY, id)
+  }
+})
+
+onMounted(() => {
+  const preferredProviderId = localStorage.getItem(PROVIDER_PREFERENCE_KEY)
+  if (!providerId.value && preferredProviderId) {
+    options.value.providerId = preferredProviderId
+  }
+})
 
 function openProviderSettings() {
   providerSelect.value?.toggleMenu()
