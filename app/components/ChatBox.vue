@@ -5,7 +5,7 @@
       <el-breadcrumb-item>{{ session?.title ?? 'New Session' }}</el-breadcrumb-item>
     </el-breadcrumb>
 
-    <MessageArea :messages="messages" />
+    <MessageArea :messages="messages" :is-streaming="status === 'streaming'" />
 
     <el-alert
       v-if="errorMessage"

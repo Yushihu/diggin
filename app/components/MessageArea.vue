@@ -3,11 +3,15 @@
     <section ref="container" class="message-area" aria-label="Conversation" @scroll="onScroll">
       <div v-if="messages.length" class="message-list" aria-live="polite">
         <div
-          v-for="message in messages"
+          v-for="(message, index) in messages"
           :key="message.id"
           class="message-row"
         >
-          <MessageBubble :message="message" :ref="(el) => message.role === 'user' && setLastUserMsg(el)" />
+          <MessageBubble
+            :message="message"
+            :final="!isStreaming || index !== messages.length - 1"
+            :ref="(el) => message.role === 'user' && setLastUserMsg(el)"
+          />
         </div>
       </div>
       <p v-else class="message-area__empty">No messages yet.</p>
@@ -22,8 +26,9 @@
 import { Bottom } from '@element-plus/icons-vue'
 import type { UIMessage } from 'ai'
 
-const { messages } = defineProps<{
+const { messages, isStreaming } = defineProps<{
   messages: UIMessage[]
+  isStreaming: boolean
 }>()
 const lastUserMsg = ref<Element | null>(null)
 const container = ref<Element | null>(null)

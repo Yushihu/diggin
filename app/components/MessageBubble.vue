@@ -2,16 +2,21 @@
   <div class="message-row" :class="`message-row--${message.role}`">
     <article class="message">
       <h2 class="message__role">{{ message.role }}</h2>
-      <p class="message__content">{{ content }}</p>
+      <div class="message__content">
+        <MarkdownRender mode="chat" :content="content" :final="final" />
+      </div>
     </article>
   </div>
 </template>
 
 <script setup lang="ts">
+import MarkdownRender from 'markstream-vue'
+import 'markstream-vue/index.css'
 import type { UIMessage } from 'ai'
 
 const props = defineProps<{
   message: UIMessage
+  final: boolean
 }>()
 
 const content = computed(() =>
@@ -51,8 +56,25 @@ const content = computed(() =>
 }
 
 .message__content {
-  margin: 0;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
+}
+
+.message__content :deep(.node-slot:first-of-type .node-content > :first-child) {
+  margin-top: 0;
+}
+
+.message__content :deep(.node-slot:last-of-type .node-content > :last-child) {
+  margin-bottom: 0;
+}
+
+.message__content :deep(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.message__content :deep(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 </style>
