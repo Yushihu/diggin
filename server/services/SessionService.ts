@@ -1,4 +1,4 @@
-import { eq, desc, isNull } from 'drizzle-orm';
+import { eq, desc, isNull, and, lte } from 'drizzle-orm';
 import { streamText, type ModelMessage } from 'ai'
 
 import { messages, sessions, toolCalls } from "../db/schema"
@@ -27,20 +27,59 @@ export class SessionService {
     const now = new Date()
     const id = crypto.randomUUID()
     const title = options.title || 'New Session'
-    const { sourceMessageId, sourceInfo } = options.source?
-      { sourceMessageId: options.source.messageId, 
-        sourceInfo: { start: options.source.start, end: options.source.end, content: options.source.content } }
+
+    const prepare = () => {
+      return {
+        sourceMessageId: null,
+        sourceInfo: null,
+        contextMessages: [],
+      }
+    }
+
+    const prepareWithSource = () => {
+      const source = options.source!
+      const sourceMessage = this.db.select().from(messages)
+        .where(eq(messages.id, source.messageId))
+        .get()
+      if (!sourceMessage) {
+        throw createError({
+          statusCode: 404,
+          statusMessage: 'Source message not found',
+        })
+      }
+      const contextMessages = this.db.select().from(messages)
+        .where(and(
+          eq(messages.sessionId, sourceMessage.sessionId),
+          lte(messages.createdAt, sourceMessage.createdAt),
+        ))
+        .orderBy(desc(messages.createdAt))
+        .limit(10)
+        .all()
+        .map(toModelMessage)
+      contextMessages.reverse() // Ensure chronological order
+      contextMessages.push(toModelMessage(sourceMessage)) // Include the source message itself
+      contextMessages.push({
+        role: 'user',
+        content: `user what to ask about "${source.content.slice(source.start, source.end)}"`,
+      })
+      return {
+        sourceMessageId: source.messageId, 
+        sourceInfo: { start: source.start, end: source.end, content: source.content },
+        contextMessages,
+      }
+    }
+
+    const info = options.source?
+      prepareWithSource()
        :
-      { sourceMessageId: null, sourceInfo: null }
+      prepare()
 
     const row = {
       id,
       title,
-      sourceMessageId,
-      sourceInfo,
       createdAt: now,
       updatedAt: now,
-      contextMessages: [],
+      ...info,
     }
 
     this.db.insert(sessions).values(row).run()
@@ -183,4 +222,5 @@ export class SessionService {
 
     return result
   }
+
 }
