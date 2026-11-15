@@ -57,6 +57,7 @@ const {
     id: sessionId,
     transport: new DefaultChatTransport({
       api: `/api/sessions/${encodeURIComponent(sessionId)}/messages`,
+      prepareSendMessagesRequest: ({ body }) => ({ body: { ...body } }),
     }),
     onError: (chatError) => {
       errorMessage.value = getErrorMessage(chatError)

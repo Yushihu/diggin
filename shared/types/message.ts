@@ -22,6 +22,8 @@ export interface ToolCall {
 
 export interface FetchMessagesOptions {
   sessionId: string
+  limit?: string
+  offset?: string
 }
 
 export interface FetchMessagesResponse {
