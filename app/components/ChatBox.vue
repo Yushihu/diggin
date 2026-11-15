@@ -37,6 +37,8 @@ const props = defineProps<{
   initialOptions?: ChatOptions | null
 }>()
 
+const session = computed(() => props.session)
+
 const options = ref<ChatOptions>({
   message: props.initialOptions?.message ?? '',
   providerId: props.initialOptions?.providerId ?? '',
@@ -126,6 +128,9 @@ function toUIMessage(message: Message): UIMessage {
     parts: [{ type: 'text', text: message.content }],
   }
 }
+
+provide(VUE_SESSION_KEY, session)
+
 </script>
 
 <style scoped>
