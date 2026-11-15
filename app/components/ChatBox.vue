@@ -5,7 +5,11 @@
       <el-breadcrumb-item>{{ session.title || 'New Session' }}</el-breadcrumb-item>
     </el-breadcrumb>
 
-    <MessageArea :messages="messages" :is-streaming="status === 'streaming'" />
+    <MessageArea
+      :messages="messages"
+      :is-streaming="status === 'streaming'"
+      @send-to-chat="addQuotation"
+    />
 
     <el-alert
       v-if="errorMessage"
@@ -30,18 +34,17 @@
 
 <script setup lang="ts">
 import { useChat } from '@ai-sdk/vue'
-import { DefaultChatTransport, type UIMessage } from 'ai'
+import { DefaultChatTransport } from 'ai'
 
 const props = defineProps<{
   session: Session
   initialOptions?: ChatOptions | null
 }>()
 
-const session = computed(() => props.session)
-
 const options = ref<ChatOptions>({
   message: props.initialOptions?.message ?? '',
   providerId: props.initialOptions?.providerId ?? '',
+  quotations: [...(props.initialOptions?.quotations ?? [])],
 })
 const loadingHistory = ref(false)
 const isSending = ref(Boolean(props.initialOptions))
@@ -53,7 +56,7 @@ const {
   status,
   error,
   clearError,
-} = useChat(() => {
+} = useChat<ChatUIMessage>(() => {
   const sessionId = props.session.id
   return {
     id: sessionId,
@@ -92,13 +95,22 @@ async function handleSubmit() {
   await sendMessage({ ...options.value, message })
 }
 
+function addQuotation(quotation: string) {
+  const text = quotation.trim()
+  if (!text) return
+  options.value.quotations = [...(options.value.quotations ?? []), text]
+}
+
 async function sendMessage(chatOptions: ChatOptions) {
   errorMessage.value = ''
   clearError()
   isSending.value = true
   try {
     await sendChatMessage(
-      { text: chatOptions.message },
+      {
+        text: chatOptions.message,
+        metadata: { quotations: chatOptions.quotations ?? [] },
+      },
       {
         body: chatOptions,
       },
@@ -108,6 +120,7 @@ async function sendMessage(chatOptions: ChatOptions) {
       errorMessage.value = error.value?.message ?? 'Chat request failed.'
     } else {
       options.value.message = ''
+      options.value.quotations = []
     }
   } catch (error) {
     options.value.message = chatOptions.message
@@ -121,15 +134,14 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
 }
 
-function toUIMessage(message: Message): UIMessage {
+function toUIMessage(message: Message): ChatUIMessage {
   return {
     id: message.id,
     role: message.role,
+    metadata: { quotations: message.quotations ?? [] },
     parts: [{ type: 'text', text: message.content }],
   }
 }
-
-provide(VUE_SESSION_KEY, session)
 
 </script>
 

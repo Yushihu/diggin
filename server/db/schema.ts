@@ -35,6 +35,7 @@ export const messages = sqliteTable('messages', {
     .references(() => sessions.id, { onDelete: 'cascade' }),
   role: text('role', { enum: ['user', 'assistant', 'system'] }).notNull(),
   content: text('content').notNull(),
+  quotations: text('quotations', { mode: 'json' }).$type<string[]>(),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
 })

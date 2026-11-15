@@ -28,6 +28,7 @@ export interface SearchSessionsResponse {
 export interface CreateSessionOptions {
   title?: string
   source?: SessionMessageSource
+  contextMessages?: ModelMessage[]
 }
 
 export interface CreateSessionResponse {
@@ -50,9 +51,12 @@ export interface SessionMessageSource {
   content: string
 }
 
-export interface ChatOptions {
+export interface ChatOptions extends ChatRequestBody {}
+
+export interface ChatRequestBody {
   message: string
   providerId: string
+  quotations?: string[]
 }
 
 export type PendingInitialMessage = ChatOptions & {

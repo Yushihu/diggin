@@ -3,11 +3,13 @@ import { MessageRow, SessionRow, ToolCallRow } from "../db/schema";
 import type { Message } from "../../shared/types/message";
 
 export function toModelMessage(
-  message: Pick<Message, "role" | "content">,
+  message: Message,
 ): ModelMessage {
+  const quotationsPart = message.quotations?.length ? `\n\nQuotations:\n${message.quotations.map((q) => `- ${q}`).join('\n')}\n\n` : ''
+  const content = `${quotationsPart}${message.content}`
   return {
     role: message.role,
-    content: message.content,
+    content,
   };
 }
 
@@ -37,6 +39,7 @@ export function dumpMessageRow(src: {
     sessionId: src.row.sessionId,
     role: src.row.role as RoleType,
     content: src.row.content,
+    quotations: src.row.quotations ?? [],
     createdAt: new Date(src.row.createdAt),
     updatedAt: new Date(src.row.updatedAt),
     toolCalls: src.toolCalls || [],

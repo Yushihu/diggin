@@ -1,4 +1,8 @@
+import type { UIMessage } from 'ai'
+
 export type RoleType = 'user' | 'assistant' | 'system'
+
+export type ChatUIMessage = UIMessage<{ quotations?: string[] }>
 
 export interface Message {
   id: string
@@ -7,7 +11,8 @@ export interface Message {
   content: string
   createdAt: Date
   updatedAt: Date
-  toolCalls: ToolCall[]
+  toolCalls?: ToolCall[]
+  quotations?: string[]
 }
 
 export interface ToolCall {

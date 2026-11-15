@@ -10,3 +10,5 @@ export function fetchMessages(options: FetchMessagesOptions) {
     `/api/sessions/${encodeURIComponent(options.sessionId)}/messages`,
   )
 }
+
+export const VUE_SESSION_KEY = 'session'

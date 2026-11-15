@@ -47,6 +47,15 @@
       No providers configured.
     </el-text>
 
+    <div v-if="options.quotations?.length" class="input-quotations">
+      <InputQuotation
+        v-for="(quote, index) in options.quotations"
+        :key="index"
+        :quote="quote"
+        @remove="removeQuotation(index)"
+      />
+    </div>
+
     <el-input
       id="message-input"
       v-model="options.message"
@@ -82,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+
 const PROVIDER_PREFERENCE_KEY = 'diggin:providerId'
 const options = defineModel<ChatOptions>({ required: true })
 const emit = defineEmits<{
@@ -139,6 +149,12 @@ function submitMessage() {
   if (!message || !providerId.value || props.disabled) return
   emit('submit')
 }
+
+function removeQuotation(index: number) {
+  options.value.quotations = (options.value.quotations ?? []).filter(
+    (_, quotationIndex) => quotationIndex !== index,
+  )
+}
 </script>
 
 <style scoped>
@@ -146,6 +162,12 @@ function submitMessage() {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.input-quotations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .provider-controls,

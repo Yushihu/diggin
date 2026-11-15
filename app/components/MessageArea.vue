@@ -11,6 +11,7 @@
             :message="message"
             :final="!isStreaming || index !== messages.length - 1"
             :ref="(el) => message.role === 'user' && setLastUserMsg(el)"
+            @send-to-chat="emit('send-to-chat', $event)"
           />
         </div>
       </div>
@@ -24,10 +25,13 @@
 
 <script setup lang="ts">
 import { Bottom } from '@element-plus/icons-vue'
-import type { UIMessage } from 'ai'
+
+const emit = defineEmits<{
+  'send-to-chat': [string]
+}>()
 
 const { messages, isStreaming } = defineProps<{
-  messages: UIMessage[]
+  messages: ChatUIMessage[]
   isStreaming: boolean
 }>()
 const lastUserMsg = ref<Element | null>(null)
@@ -52,7 +56,6 @@ watch(
       }
     })
   },
-  // { deep: true, flush: 'post', immediate: true },
 )
 
 function onScroll() {
@@ -73,18 +76,9 @@ function scrollToBottom() {
   }
 }
 
-// onDeactivated(() => {
-//   console.log('onDeactivated container', container.value)
-//   if (container.value) {
-//     scrollPostion = container.value.scrollTop
-//     console.log('onDeactivated scrollPostion', scrollPostion)
-//   }
-// })
-
 onActivated(() => {
   if (container.value) {
     container.value.scrollTop = scrollPostion
-    console.log('onActivated scrollTop', scrollPostion)
   }
 })
 
