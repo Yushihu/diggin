@@ -1,8 +1,13 @@
 <template>
   <div class="chat-box">
     <el-breadcrumb separator="/">
-      <el-breadcrumb-item to="/chat">Sessions</el-breadcrumb-item>
-      <el-breadcrumb-item>{{ session.title || 'New Session' }}</el-breadcrumb-item>
+      <el-breadcrumb-item
+        v-for="source in sources"
+        :key="source.sessionId"
+        :to="sessionUrl(source.sessionId)"
+      >
+        {{ createTitle(source.content) }}
+      </el-breadcrumb-item>
     </el-breadcrumb>
 
     <MessageArea
@@ -42,6 +47,8 @@ const props = defineProps<{
   initialOptions?: ChatOptions | null
 }>()
 const { toSession } = useSessionNavigation()
+const sources = props.session.sources
+
 
 const options = ref<ChatOptions>({
   message: props.initialOptions?.message ?? '',
@@ -166,7 +173,7 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
   const contextMessages = messages.value.slice(Math.max(0, index - 10), index).map(toModelMessage)
   const systemPrompt = `User would like to discuss about:\n"${content}"\n`
   const initialMsg = `Tell me more about\n"${content}"`
-  const sources = [...props.session.sources??[], { sessionId: props.session.id, messageId: srcMsg.id, content }]
+  const sources = [{ sessionId: props.session.id, messageId: srcMsg.id, content }, ...props.session.sources??[]]
   const sub = await createSession({
     title: createTitle(initialMsg),
     contextMessages,
