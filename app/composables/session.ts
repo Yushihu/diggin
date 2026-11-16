@@ -38,3 +38,18 @@ export function usePendingInitMessage() {
     () => null,
   )
 }
+
+export function useSessionNavigation(){
+  const toSession = (sessionId: string) => {
+    return navigateTo(`/chat/${encodeURIComponent(sessionId)}`)
+  }
+
+  const toNewSession = () => {
+    return navigateTo('/chat')
+  }
+
+  return {
+    toSession,
+    toNewSession,
+  }
+}

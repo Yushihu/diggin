@@ -41,6 +41,7 @@ const props = defineProps<{
   session: Session
   initialOptions?: ChatOptions | null
 }>()
+const { toSession } = useSessionNavigation()
 
 const options = ref<ChatOptions>({
   message: props.initialOptions?.message ?? '',
@@ -178,7 +179,7 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
     message: initialMsg,
     providerId: options.value.providerId,
   }
-  await navigateTo(`/chat/${encodeURIComponent(sub.session.id)}`)
+  await toSession(sub.session.id)
 }
 
 </script>

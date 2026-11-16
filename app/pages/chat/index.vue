@@ -31,6 +31,7 @@ const options = ref<ChatOptions>({
 const creatingSession = ref(false)
 const errorMessage = ref('')
 const pendingInitialMessage = usePendingInitMessage();
+const { toSession } = useSessionNavigation()
 
 async function createChatSession() {
   const message = options.value.message.trim()
@@ -46,7 +47,7 @@ async function createChatSession() {
       message,
       sessionId: session.id,
     }
-    await navigateTo(`/chat/${encodeURIComponent(session.id)}`)
+    await toSession(session.id)
   } catch (error) {
     pendingInitialMessage.value = null
     errorMessage.value = getErrorMessage(error)
