@@ -1,4 +1,4 @@
-import { eq, desc, isNull, and, lte } from 'drizzle-orm';
+import { eq, desc, isNull, and, lte, getTableColumns } from 'drizzle-orm';
 import { streamText, type ModelMessage } from 'ai'
 
 import { messages, SessionRow, sessions, toolCalls } from "../db/schema"
@@ -74,7 +74,15 @@ export class SessionService {
     offset: number
   }) {
     // Implementation for retrieving messages
-    const result = this.db.select().from(messages).leftJoin(toolCalls, eq(messages.id, toolCalls.messageId))
+    const result = this.db.select({
+        message: { ...messages },
+        toolCall: { ...toolCalls },
+        session: {
+          sources: sessions.sources,
+        }
+      }).from(messages)
+      .leftJoin(toolCalls, eq(messages.id, toolCalls.messageId))
+      .leftJoin(sessions, eq(messages.id, sessions.sourceMessageId))
       .where(eq(messages.sessionId, sessionId))
       .orderBy(messages.createdAt)
       .limit(limit).offset(offset)
@@ -82,19 +90,25 @@ export class SessionService {
 
     const map = new Map<string, Message>()
     const list: Message[] = []
-    for (const { messages, tool_calls } of result) {
-      let msg = map.get(messages.id)
+    for (const { message, toolCall, session } of result) {
+      let msg = map.get(message.id)
       if (!msg) {
-        msg = dumpMessageRow({row: messages})
-        map.set(messages.id, msg)
+        msg = dumpMessageRow({row: message})
+        map.set(message.id, msg)
+        list.push(msg)
       }
-      if (tool_calls) {
+      if (toolCall) {
         if(msg.toolCalls === undefined) {
           msg.toolCalls = []
         }
-        msg.toolCalls.push(dumpToolCallRow(tool_calls))
+        msg.toolCalls.push(dumpToolCallRow(toolCall))
       }
-      list.push(msg)
+      if (session) {
+        if(msg.subSessions === undefined) {
+          msg.subSessions = []
+        }
+        msg.subSessions.push(session.sources![0]!)
+      }
     }
 
     return { messages: list }

@@ -8,6 +8,7 @@
       >
         {{ createTitle(source.content) }}
       </el-breadcrumb-item>
+      <el-breadcrumb-item :key="session.id">{{ session.title }}</el-breadcrumb-item>
     </el-breadcrumb>
 
     <MessageArea

@@ -37,7 +37,7 @@ export function dumpMessageRow(src: {
     quotations: src.row.quotations ?? [],
     createdAt: new Date(src.row.createdAt),
     updatedAt: new Date(src.row.updatedAt),
-    toolCalls: src.toolCalls || [],
+    toolCalls: src.toolCalls,
   }
 }
 

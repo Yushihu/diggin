@@ -1,8 +1,12 @@
 import type { UIMessage } from 'ai'
+import type { SessionMessageSource } from './session'
 
 export type RoleType = 'user' | 'assistant' | 'system'
 
-export type ChatUIMessage = UIMessage<{ quotations?: string[] }>
+export type ChatUIMessage = UIMessage<{
+  quotations?: string[]
+  subSessions?: SessionMessageSource[]
+}>
 
 export interface Message {
   id: string
@@ -13,6 +17,7 @@ export interface Message {
   updatedAt: Date
   toolCalls?: ToolCall[]
   quotations?: string[]
+  subSessions?: SessionMessageSource[]
 }
 
 export interface ToolCall {
