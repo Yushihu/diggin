@@ -9,6 +9,7 @@
       :messages="messages"
       :is-streaming="status === 'streaming'"
       @send-to-chat="addQuotation"
+      @discuss="handlerDiscuss"
     />
 
     <el-alert
@@ -34,7 +35,7 @@
 
 <script setup lang="ts">
 import { useChat } from '@ai-sdk/vue'
-import { DefaultChatTransport } from 'ai'
+import { DefaultChatTransport, type ModelMessage } from 'ai'
 
 const props = defineProps<{
   session: Session
@@ -141,6 +142,43 @@ function toUIMessage(message: Message): ChatUIMessage {
     metadata: { quotations: message.quotations ?? [] },
     parts: [{ type: 'text', text: message.content }],
   }
+}
+
+function toModelMessage(message: ChatUIMessage): ModelMessage {
+  const quotations = message.metadata?.quotations ?? []
+  const quotationsPart = quotations.length
+    ? `\n\nQuotations:\n${quotations.map((quotation) => `- ${quotation}`).join('\n')}\n\n`
+    : ''
+  const content = message.parts
+    .filter((part) => part.type === 'text')
+    .map((part) => part.text)
+    .join('')
+
+  return {
+    role: message.role,
+    content: `${quotationsPart}${content}`,
+  }
+}
+
+async function handlerDiscuss({ content, index }: { content: string, index: number }) {
+  const srcMsg = messages.value[index]!
+  const contextMessages = messages.value.slice(Math.max(0, index - 10), index).map(toModelMessage)
+  const systemPrompt = `User would like to discuss about:\n"${content}"\n`
+  const initialMsg = `Tell me more about\n"${content}"`
+  const sources = [...props.session.sources??[], { sessionId: props.session.id, messageId: srcMsg.id, content }]
+  const sub = await createSession({
+    title: createTitle(initialMsg),
+    contextMessages,
+    sources,
+    systemPrompt,
+  })
+  const pendingMsg = usePendingInitMessage()
+  pendingMsg.value = {
+    sessionId: sub.session.id,
+    message: initialMsg,
+    providerId: options.value.providerId,
+  }
+  await navigateTo(`/chat/${encodeURIComponent(sub.session.id)}`)
 }
 
 </script>

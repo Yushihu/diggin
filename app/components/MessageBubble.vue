@@ -12,7 +12,11 @@
           <blockquote>{{ quotation }}</blockquote>
         </el-card>
       </div>
-      <MiniMenu class="message__content" @send-to-chat="emit('send-to-chat', $event)">
+      <MiniMenu
+        class="message__content"
+        @send-to-chat="emit('send-to-chat', $event)"
+        @discuss="emit('discuss', $event)"
+      >
         <MarkdownRender mode="chat" :content="content" :final="final" />
       </MiniMenu>
     </article>
@@ -30,6 +34,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'send-to-chat': [string]
+  'discuss': [string]
 }>()
 
 const content = computed(() =>

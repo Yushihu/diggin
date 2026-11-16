@@ -18,6 +18,9 @@
           <el-dropdown-item command="send-to-chat" :disabled="!selectedText">
             Send to Chat
           </el-dropdown-item>
+          <el-dropdown-item command="discuss" :disabled="!selectedText">
+            Discuss in new chat
+          </el-dropdown-item>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -29,6 +32,7 @@ import { ElMessage, type DropdownInstance } from 'element-plus'
 
 const emit = defineEmits<{
   'send-to-chat': [string]
+  'discuss': [string]
 }>()
 
 const selectionDropdown = ref<DropdownInstance>()
@@ -79,6 +83,7 @@ async function handleCopy() {
 const handlers: Record<string, () => void> = {
   copy: handleCopy,
   'send-to-chat': () => emit('send-to-chat', selectedText.value),
+  'discuss': () => emit('discuss', selectedText.value),
 }
 
 async function handleMenuCommand(command: string) {

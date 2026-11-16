@@ -1,7 +1,7 @@
 import { eq, desc, isNull, and, lte } from 'drizzle-orm';
 import { streamText, type ModelMessage } from 'ai'
 
-import { messages, sessions, toolCalls } from "../db/schema"
+import { messages, SessionRow, sessions, toolCalls } from "../db/schema"
 import type { SqlClient } from "../types/db"
 import { AiConfigService } from './AiConfigService'
 import { aiConfigServiceToken, dbToken } from '../utils/tiTokens'
@@ -27,36 +27,17 @@ export class SessionService {
     const now = new Date()
     const id = crypto.randomUUID()
     const title = options.title || 'New Session'
+    const sources = options.sources?.length ? options.sources : null
 
-    const prepare = () => {
-      return {
-        sourceMessageId: null,
-        sourceInfo: null,
-        contextMessages: null,
-      }
-    }
-
-    const prepareWithSource = () => {
-      const source = options.source!
-      const contextMessages = options.contextMessages ?? null
-      return {
-        sourceMessageId: source.messageId, 
-        sourceInfo: { start: source.start, end: source.end, content: source.content },
-        contextMessages,
-      }
-    }
-
-    const info = options.source?
-      prepareWithSource()
-       :
-      prepare()
-
-    const row = {
+    const row: SessionRow = {
       id,
       title,
       createdAt: now,
       updatedAt: now,
-      ...info,
+      sourceMessageId: sources?.[0]?.messageId ?? null,
+      sources,
+      contextMessages: options.contextMessages ?? null,
+      systemPrompt: options.systemPrompt ?? null,
     }
 
     this.db.insert(sessions).values(row).run()

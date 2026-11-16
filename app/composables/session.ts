@@ -31,3 +31,10 @@ export function useLoadSessions() {
   })
   return { sessions, pending, error }
 }
+
+export function usePendingInitMessage() {
+  return useState<PendingInitialMessage | null>(
+    'pending-initial-chat-message',
+    () => null,
+  )
+}

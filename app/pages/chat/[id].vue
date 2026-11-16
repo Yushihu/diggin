@@ -28,10 +28,7 @@ definePageMeta({
 const route = useRoute()
 const sessionId = computed(() => String(route.params.id))
 const { data, error, pending } = await useFetchSession({ sessionId })
-const pendingInitialMessage = useState<PendingInitialMessage | null>(
-  'pending-initial-chat-message',
-  () => null,
-)
+const pendingInitialMessage = usePendingInitMessage()
 const initialOptions = ref<ChatOptions | null>(null)
 
 watch(

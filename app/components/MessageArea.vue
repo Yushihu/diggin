@@ -12,6 +12,7 @@
             :final="!isStreaming || index !== messages.length - 1"
             :ref="(el) => message.role === 'user' && setLastUserMsg(el)"
             @send-to-chat="emit('send-to-chat', $event)"
+            @discuss="emit('discuss', { content: $event, index: index })"
           />
         </div>
       </div>
@@ -28,6 +29,7 @@ import { Bottom } from '@element-plus/icons-vue'
 
 const emit = defineEmits<{
   'send-to-chat': [string]
+  'discuss': [{content: string, index: number}]
 }>()
 
 const { messages, isStreaming } = defineProps<{

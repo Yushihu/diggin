@@ -20,12 +20,13 @@ export const sessions = sqliteTable('sessions', {
     (): AnySQLiteColumn => messages.id,
     { onDelete: 'cascade' },
   ),
-  sourceInfo: text('sourceInfo', { mode: 'json' }).$type<{ start: number, end: number, content: string }>(),
+  sources: text('sources', { mode: 'json' }).$type<SessionMessageSource[]>(),
   createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
   contextMessages: text('contextMessages', { mode: 'json' }).$type<
     ContextMessage[]
   >(),
+  systemPrompt: text('systemPrompt')
 })
 
 export const messages = sqliteTable('messages', {

@@ -20,13 +20,8 @@ export function dumpSessionRow(session: SessionRow): Session {
     createdAt: new Date(session.createdAt),
     updatedAt: new Date(session.updatedAt),
     context: session.contextMessages? session.contextMessages : undefined,
-    source: session.sourceInfo ? {
-      sessionId: session.id,
-      messageId: session.sourceMessageId!,
-      start: session.sourceInfo.start,
-      end: session.sourceInfo.end,
-      content: session.sourceInfo.content,
-    } : undefined,
+    sources: session.sources?.length ? session.sources : undefined,
+    systemPrompt: session.systemPrompt ?? undefined,
   }
 }
 

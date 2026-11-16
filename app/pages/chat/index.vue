@@ -30,10 +30,7 @@ const options = ref<ChatOptions>({
 })
 const creatingSession = ref(false)
 const errorMessage = ref('')
-const pendingInitialMessage = useState<PendingInitialMessage | null>(
-  'pending-initial-chat-message',
-  () => null,
-)
+const pendingInitialMessage = usePendingInitMessage();
 
 async function createChatSession() {
   const message = options.value.message.trim()

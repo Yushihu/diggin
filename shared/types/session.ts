@@ -8,7 +8,8 @@ export interface Session {
   updatedAt: Date
   // Persisted via the messages table; not a native SQLite column.
   context?: ModelMessage[]
-  source?: SessionMessageSource
+  sources?: SessionMessageSource[]
+  systemPrompt?: string
 }
 
 export interface FetchSessionOptions {
@@ -27,8 +28,9 @@ export interface SearchSessionsResponse {
 
 export interface CreateSessionOptions {
   title?: string
-  source?: SessionMessageSource
+  sources?: SessionMessageSource[]
   contextMessages?: ModelMessage[]
+  systemPrompt?: string
 }
 
 export interface CreateSessionResponse {
@@ -46,8 +48,8 @@ export interface DeleteSessionOptions {
 export interface SessionMessageSource {
   sessionId: string
   messageId: string
-  start: number
-  end: number
+  // start: number
+  // end: number
   content: string
 }
 
