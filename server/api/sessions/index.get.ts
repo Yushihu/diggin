@@ -1,9 +1,11 @@
+import { SearchSessionsOptions } from "~~/shared/types/session"
+
 export default defineEventHandler(
   async (event): Promise<SearchSessionsResponse> => {
-    const query = getQuery(event)
-    const messageId = getQueryValue(query.messageId)
+    const query: SearchSessionsOptions = getQuery(event)
+    const sourceMessageId = getQueryValue(query.sourceMessageId)
     const options: SearchSessionsOptions = {
-      messageId: messageId === '' ? null : messageId,
+      sourceMessageId: sourceMessageId === '' ? null : sourceMessageId,
       limit: getOptionalInteger(query.limit, 'limit'),
       offset: getOptionalInteger(query.offset, 'offset'),
     }

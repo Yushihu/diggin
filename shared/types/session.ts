@@ -1,8 +1,6 @@
 import type { ModelMessage } from "ai"
 
-export interface Session {
-  id: string
-  title: string
+export interface Session extends SessionMetadata {
   // userId: string
   createdAt: Date
   updatedAt: Date
@@ -12,12 +10,17 @@ export interface Session {
   systemPrompt?: string
 }
 
+export interface SessionMetadata {
+  id: string
+  title: string
+}
+
 export interface FetchSessionOptions {
   sessionId: string
 }
 
 export interface SearchSessionsOptions {
-  messageId?: string | null
+  sourceMessageId?: string | null
   limit?: number
   offset?: number
 }
@@ -51,6 +54,10 @@ export interface SessionMessageSource {
   // start: number
   // end: number
   content: string
+}
+
+export interface SubSession extends SessionMessageSource {
+  title: string
 }
 
 export interface ChatOptions extends ChatRequestBody {}

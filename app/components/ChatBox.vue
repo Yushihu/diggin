@@ -148,7 +148,10 @@ function toUIMessage(message: Message): ChatUIMessage {
   return {
     id: message.id,
     role: message.role,
-    metadata: { quotations: message.quotations ?? [] },
+    metadata: {
+      quotations: message.quotations ?? [],
+      subSessions: message.subSessions ?? [],
+    },
     parts: [{ type: 'text', text: message.content }],
   }
 }
@@ -174,7 +177,8 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
   const contextMessages = messages.value.slice(Math.max(0, index - 10), index).map(toModelMessage)
   const systemPrompt = `User would like to discuss about:\n"${content}"\n`
   const initialMsg = `Tell me more about\n"${content}"`
-  const sources = [{ sessionId: props.session.id, messageId: srcMsg.id, content }, ...props.session.sources??[]]
+  const source = { sessionId: props.session.id, messageId: srcMsg.id, content }
+  const sources = [source, ...(props.session.sources ?? [])]
   const sub = await createSession({
     title: createTitle(initialMsg),
     contextMessages,
@@ -186,6 +190,13 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
     sessionId: sub.session.id,
     message: initialMsg,
     providerId: options.value.providerId,
+  }
+  srcMsg.metadata = {
+    ...srcMsg.metadata,
+    subSessions: [{
+      id: sub.session.id,
+      title: sub.session.title,
+    }],
   }
   await toSession(sub.session.id)
 }

@@ -52,6 +52,7 @@ function setLastUserMsg(el: ElementRef) {
 watch(
   () => messages.length,
   () => {
+    console.log('messages.length changed')
     nextTick(() => {
       if (lastUserMsg.value) {
         lastUserMsg.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -64,6 +65,7 @@ function onScroll() {
   if (container.value) {
     const { scrollTop, scrollHeight, clientHeight } = container.value
     scrollPostion = scrollTop
+    console.log("move to", scrollPostion)
     if (scrollHeight - scrollTop - clientHeight > 100) {
       showBottomButton.value = true
     } else {
@@ -79,9 +81,16 @@ function scrollToBottom() {
 }
 
 onActivated(() => {
-  if (container.value) {
-    container.value.scrollTop = scrollPostion
-  }
+  const pre = scrollPostion
+  if (!container.value || pre <= 0) return
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      if (container.value) {
+        container.value.scrollTop = pre
+        console.log('resume', pre)
+      }
+    })
+  })
 })
 
 </script>

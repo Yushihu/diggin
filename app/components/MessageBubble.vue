@@ -19,6 +19,26 @@
       >
         <MarkdownRender mode="chat" :content="content" :final="final" />
       </MiniMenu>
+      <div v-if="subSessions.length" class="message__subsessions">
+        <el-popover placement="bottom-start" trigger="click" :width="280">
+          <div class="message__subsessions-list">
+            <el-button
+              v-for="subSession in subSessions"
+              :key="subSession.id"
+              class="message__subsession"
+              link
+              @click="toSession(subSession.id)"
+            >
+              {{ subSession.title }}
+            </el-button>
+          </div>
+          <template #reference>
+            <el-button class="message__subsessions-toggle" link size="small">
+              {{ subSessions.length }} {{ subSessions.length === 1 ? 'subsession' : 'subsessions' }}
+            </el-button>
+          </template>
+        </el-popover>
+      </div>
     </article>
   </div>
 </template>
@@ -36,6 +56,9 @@ const emit = defineEmits<{
   'send-to-chat': [string]
   'discuss': [string]
 }>()
+
+const { toSession } = useSessionNavigation()
+const subSessions = computed(() => props.message.metadata?.subSessions ?? [])
 
 const content = computed(() =>
   props.message.parts
@@ -76,6 +99,38 @@ const content = computed(() =>
 
 .message__content {
   overflow-wrap: anywhere;
+}
+
+.message__subsessions {
+  margin-top: 0.5rem;
+}
+
+.message__subsessions-toggle {
+  padding: 0;
+  color: var(--el-text-color-secondary, #909399);
+  font-size: 0.75rem;
+}
+
+.message__subsessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.message__subsessions-list :deep(.el-button.is-link) {
+  color: var(--el-text-color-regular, #606266);
+}
+
+.message__subsessions-list :deep(.el-button.is-link:hover) {
+  color: var(--el-text-color-primary, #303133);
+}
+
+.message__subsession {
+  height: auto;
+  max-width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
 }
 
 .message__quotations {

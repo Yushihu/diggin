@@ -21,6 +21,7 @@ export function useSessionsState() {
 export function useLoadSessions() {
   const sessions = useSessionsState()
   const { data, error, pending } = useFetchSessions({
+    sourceMessageId: null,
     limit: 10,
     offset: 0,
   })
