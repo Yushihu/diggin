@@ -2,6 +2,22 @@
   <div class="message-row" :class="`message-row--${message.role}`">
     <article class="message">
       <h2 class="message__role">{{ message.role }}</h2>
+      <div v-if="subSessions.length" class="message__subsessions">
+        <el-select
+          v-model="selectedSubSession"
+          class="message__subsessions-select"
+          size="small"
+          :placeholder="`Subsessions (${subSessions.length})`"
+          @change="navigateToSubSession"
+        >
+          <el-option
+            v-for="subSession in subSessions"
+            :key="subSession.id"
+            :label="subSession.title"
+            :value="subSession.id"
+          />
+        </el-select>
+      </div>
       <div v-if="message.metadata?.quotations?.length" class="message__quotations">
         <el-card
           v-for="(quotation, index) in message.metadata.quotations"
@@ -19,26 +35,6 @@
       >
         <MarkdownRender mode="chat" :content="content" :final="final" />
       </MiniMenu>
-      <div v-if="subSessions.length" class="message__subsessions">
-        <el-popover placement="bottom-start" trigger="click" :width="280">
-          <div class="message__subsessions-list">
-            <el-button
-              v-for="subSession in subSessions"
-              :key="subSession.id"
-              class="message__subsession"
-              link
-              @click="toSession(subSession.id)"
-            >
-              {{ subSession.title }}
-            </el-button>
-          </div>
-          <template #reference>
-            <el-button class="message__subsessions-toggle" link size="small">
-              {{ subSessions.length }} {{ subSessions.length === 1 ? 'subsession' : 'subsessions' }}
-            </el-button>
-          </template>
-        </el-popover>
-      </div>
     </article>
   </div>
 </template>
@@ -59,6 +55,7 @@ const emit = defineEmits<{
 
 const { toSession } = useSessionNavigation()
 const subSessions = computed(() => props.message.metadata?.subSessions ?? [])
+const selectedSubSession = ref('')
 
 const content = computed(() =>
   props.message.parts
@@ -66,6 +63,12 @@ const content = computed(() =>
     .map((part) => part.text)
     .join(''),
 )
+
+function navigateToSubSession(sessionId: string) {
+  if (sessionId) {
+    toSession(sessionId)
+  }
+}
 </script>
 
 <style scoped>
@@ -102,35 +105,15 @@ const content = computed(() =>
 }
 
 .message__subsessions {
-  margin-top: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-bottom: 0.5rem;
+  background: inherit;
 }
 
-.message__subsessions-toggle {
-  padding: 0;
-  color: var(--el-text-color-secondary, #909399);
-  font-size: 0.75rem;
-}
-
-.message__subsessions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.message__subsessions-list :deep(.el-button.is-link) {
-  color: var(--el-text-color-regular, #606266);
-}
-
-.message__subsessions-list :deep(.el-button.is-link:hover) {
-  color: var(--el-text-color-primary, #303133);
-}
-
-.message__subsession {
-  height: auto;
-  max-width: 100%;
-  justify-content: flex-start;
-  text-align: left;
-  white-space: normal;
+.message__subsessions-select {
+  width: min(16rem, 100%);
 }
 
 .message__quotations {

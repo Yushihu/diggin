@@ -191,13 +191,21 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
     message: initialMsg,
     providerId: options.value.providerId,
   }
-  srcMsg.metadata = {
-    ...srcMsg.metadata,
-    subSessions: [{
-      id: sub.session.id,
-      title: sub.session.title,
-    }],
+  const newMessages = [...messages.value]
+  newMessages[index] = {
+    ...srcMsg,
+    metadata: {
+      ...srcMsg.metadata,
+      subSessions: [
+        ...srcMsg.metadata?.subSessions ?? [],
+        {
+          id: sub.session.id,
+          title: sub.session.title,
+        }
+      ]
+    }
   }
+  messages.value = newMessages
   await toSession(sub.session.id)
 }
 
