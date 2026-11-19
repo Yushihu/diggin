@@ -70,6 +70,7 @@ const {
   const sessionId = props.session.id
   return {
     id: sessionId,
+    generateId,
     transport: new DefaultChatTransport({
       api: `/api/sessions/${encodeURIComponent(sessionId)}/messages`,
       prepareSendMessagesRequest: ({ body }) => ({ body: { ...body } }),
@@ -115,14 +116,16 @@ async function sendMessage(chatOptions: ChatOptions) {
   errorMessage.value = ''
   clearError()
   isSending.value = true
+  const messageId = generateId()
   try {
     await sendChatMessage(
       {
-        text: chatOptions.message,
+        id: messageId,
+        parts: [{ type: 'text', text: chatOptions.message }],
         metadata: { quotations: chatOptions.quotations ?? [] },
       },
       {
-        body: chatOptions,
+        body: { ...chatOptions, messageId },
       },
     )
     if (status.value === 'error') {

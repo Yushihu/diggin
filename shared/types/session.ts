@@ -60,12 +60,15 @@ export interface SubSession extends SessionMessageSource {
   title: string
 }
 
-export interface ChatOptions extends ChatRequestBody {}
-
-export interface ChatRequestBody {
+export interface ChatOptions {
   message: string
   providerId: string
   quotations?: string[]
+}
+
+export interface ChatRequestBody extends ChatOptions {
+  // Assigned by the client so the persisted row id matches the id useChat holds.
+  messageId: string
 }
 
 export type PendingInitialMessage = ChatOptions & {

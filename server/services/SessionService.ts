@@ -25,7 +25,7 @@ export class SessionService {
   ) {
     // Implementation for creating a session
     const now = new Date()
-    const id = crypto.randomUUID()
+    const id = generateId()
     const title = options.title || 'New Session'
     const sources = options.sources?.length ? options.sources : null
 
@@ -141,8 +141,9 @@ export class SessionService {
   async chat({ sessionId, ...options }: { sessionId: string } & ChatRequestBody) {
     const { session } = this.getSession({ sessionId })
     const now = new Date()
+    const assistantMessageId = generateId()
     const userMessage: Message = {
-      id: crypto.randomUUID(),
+      id: options.messageId,
       sessionId: session.id,
       role: 'user' as const,
       content: options.message,
@@ -168,7 +169,7 @@ export class SessionService {
         }
         const updatedAt = new Date()
         const assistantMessage = {
-          id: crypto.randomUUID(),
+          id: assistantMessageId,
           sessionId: session.id,
           role: 'assistant' as const,
           content: text,
@@ -190,7 +191,7 @@ export class SessionService {
       },
     })
 
-    return result
+    return { result, assistantMessageId }
   }
 
 }
