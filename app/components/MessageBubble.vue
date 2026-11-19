@@ -67,6 +67,7 @@ const content = computed(() =>
 function navigateToSubSession(sessionId: string) {
   if (sessionId) {
     toSession(sessionId)
+    selectedSubSession.value = ''
   }
 }
 </script>
