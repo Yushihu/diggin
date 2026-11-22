@@ -1,6 +1,12 @@
 <template>
   <div class="message-area-container">
-    <section ref="container" class="message-area" aria-label="Conversation" @scroll="onScroll">
+    <section
+      ref="container"
+      class="message-area" aria-label="Conversation"
+      @scroll="onScroll"
+      @wheel="onWheel"
+      @scrollend="onScrollend"
+    >
       <div v-if="messages.length" class="message-list" aria-live="polite">
         <div
           v-for="(message, index) in messages"
@@ -37,16 +43,14 @@ const { messages, status } = defineProps<{
   messages: ChatUIMessage[]
   status: ChatStatus
 }>()
-// const waitingMessage: ChatUIMessage = {
-//   id: 'waiting-for-response',
-//   role: 'assistant',
-//   parts: [],
-// }
 
 const lastUserMsg = ref<Element | null>(null)
 const container = ref<Element | null>(null)
 const showBottomButton = ref(false)
 let scrollPostion = 0
+let triggerAutoScroll = false
+
+const autoScroll = useAutoScroll(container)
 
 function setLastUserMsg(el: ElementRef) {
   if (el === null || el instanceof Element) {
@@ -62,10 +66,31 @@ watch(
     nextTick(() => {
       if (lastUserMsg.value) {
         lastUserMsg.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        startAutoScroll()
       }
     })
   },
 )
+
+function startAutoScroll() {
+  triggerAutoScroll = true
+}
+
+function pauseAutoScroll() {
+  triggerAutoScroll = false
+  autoScroll.pause()
+}
+
+function onWheel() {
+  pauseAutoScroll()
+}
+
+function onScrollend() {
+  if(triggerAutoScroll) {
+    triggerAutoScroll = false
+    autoScroll.start()
+  }
+}
 
 function onScroll() {
   if (container.value) {
