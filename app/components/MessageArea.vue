@@ -9,7 +9,7 @@
         >
           <MessageBubble
             :message="message"
-            :final="!isStreaming || index !== messages.length - 1"
+            :status="index !== messages.length - 1? 'ready': status"
             :ref="(el) => message.role === 'user' && setLastUserMsg(el)"
             @send-to-chat="emit('send-to-chat', $event)"
             @discuss="emit('discuss', { content: $event, index: index })"
@@ -26,16 +26,23 @@
 
 <script setup lang="ts">
 import { Bottom } from '@element-plus/icons-vue'
+import type { ChatStatus } from 'ai';
 
 const emit = defineEmits<{
   'send-to-chat': [string]
   'discuss': [{content: string, index: number}]
 }>()
 
-const { messages, isStreaming } = defineProps<{
+const { messages, status } = defineProps<{
   messages: ChatUIMessage[]
-  isStreaming: boolean
+  status: ChatStatus
 }>()
+// const waitingMessage: ChatUIMessage = {
+//   id: 'waiting-for-response',
+//   role: 'assistant',
+//   parts: [],
+// }
+
 const lastUserMsg = ref<Element | null>(null)
 const container = ref<Element | null>(null)
 const showBottomButton = ref(false)
@@ -64,7 +71,6 @@ function onScroll() {
   if (container.value) {
     const { scrollTop, scrollHeight, clientHeight } = container.value
     scrollPostion = scrollTop
-    console.log("move to", scrollPostion)
     if (scrollHeight - scrollTop - clientHeight > 100) {
       showBottomButton.value = true
     } else {

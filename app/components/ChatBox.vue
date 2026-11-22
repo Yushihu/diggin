@@ -13,7 +13,7 @@
 
     <MessageArea
       :messages="messages"
-      :is-streaming="status === 'streaming'"
+      :status="status"
       @send-to-chat="addQuotation"
       @discuss="handlerDiscuss"
     />

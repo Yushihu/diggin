@@ -28,12 +28,32 @@
           <blockquote>{{ quotation }}</blockquote>
         </el-card>
       </div>
+      <div v-if="isWaiting" class="message__waiting" role="status">
+        <span>Waiting for a response</span>
+        <span class="message__activity-indicator" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      </div>
+      <details v-if="reasoningContent" class="message__reasoning" :open="isThinking">
+        <summary>
+          <span>Thinking</span>
+          <span v-if="isThinking" class="message__activity-indicator" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </summary>
+        <MarkdownRender mode="chat" :content="reasoningContent" :final="isFinal" />
+      </details>
       <MiniMenu
+        v-if="!isWaiting"
         class="message__content"
         @send-to-chat="emit('send-to-chat', $event)"
         @discuss="emit('discuss', $event)"
       >
-        <MarkdownRender mode="chat" :content="content" :final="final" />
+        <MarkdownRender mode="chat" :content="content" :final="isFinal" />
       </MiniMenu>
     </article>
   </div>
@@ -42,10 +62,11 @@
 <script setup lang="ts">
 import MarkdownRender from 'markstream-vue'
 import 'markstream-vue/index.css'
+import type { ChatStatus } from 'ai';
 
 const props = defineProps<{
   message: ChatUIMessage
-  final: boolean
+  status: ChatStatus
 }>()
 
 const emit = defineEmits<{
@@ -63,6 +84,18 @@ const content = computed(() =>
     .map((part) => part.text)
     .join(''),
 )
+const reasoningParts = computed(() =>
+  props.message.parts
+    .filter((part) => part.type === 'reasoning')
+)
+const reasoningContent = computed(() =>
+  reasoningParts.value.map((part) => part.text).join(''),
+)
+const isThinking = computed(() =>
+  reasoningParts.value.some((part) => part.state === 'streaming'),
+)
+const isFinal = computed(() => props.status === 'ready' || props.status === 'error')
+const isWaiting = computed(() => props.status === 'submitted')
 
 function navigateToSubSession(sessionId: string) {
   if (sessionId) {
@@ -103,6 +136,71 @@ function navigateToSubSession(sessionId: string) {
 
 .message__content {
   overflow-wrap: anywhere;
+}
+
+.message__waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--el-text-color-secondary, #909399);
+}
+
+.message__reasoning {
+  margin-bottom: 0.75rem;
+  color: var(--el-text-color-secondary, #909399);
+}
+
+.message__reasoning summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.message__activity-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.message__activity-indicator > span {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: activity-pulse 1.2s ease-in-out infinite;
+}
+
+.message__activity-indicator > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.message__activity-indicator > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes activity-pulse {
+  0%, 60%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message__activity-indicator > span {
+    animation: none;
+  }
+}
+
+.message__reasoning > :deep(.node-slot:first-of-type .node-content > :first-child) {
+  margin-top: 0.5rem;
 }
 
 .message__subsessions {
