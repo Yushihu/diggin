@@ -81,6 +81,7 @@ export class SessionService {
           // sources: sessions.sources,
           title: sessions.title,
           id: sessions.id,
+          sources: sessions.sources,
         }
       }).from(messages)
       .leftJoin(toolCalls, eq(messages.id, toolCalls.messageId))
@@ -106,9 +107,16 @@ export class SessionService {
         msg.toolCalls.push(dumpToolCallRow(toolCall))
       }
       if (session) {
-        // const source = session.sources?.[0]
         msg.subSessions ??= []
-        msg.subSessions.push(session)
+        if (!msg.subSessions.some((subSession) => subSession.id === session.id)) {
+          const selection = session.sources
+            ?.find((source) => source.messageId === message.id)?.selection
+          msg.subSessions.push({
+            id: session.id,
+            title: session.title,
+            ...(selection ? { selection } : {}),
+          })
+        }
       }
     }
 

@@ -18,7 +18,7 @@
             :status="index !== messages.length - 1? 'ready': status"
             :ref="(el) => message.role === 'user' && setLastUserMsg(el)"
             @send-to-chat="emit('send-to-chat', $event)"
-            @discuss="emit('discuss', { content: $event, index: index })"
+            @discuss="emit('discuss', { ...$event, index })"
           />
         </div>
       </div>
@@ -36,7 +36,7 @@ import type { ChatStatus } from 'ai';
 
 const emit = defineEmits<{
   'send-to-chat': [string]
-  'discuss': [{content: string, index: number}]
+  'discuss': [{ text: string, selection: SourceSelection | null, index: number }]
 }>()
 
 const { messages, status } = defineProps<{

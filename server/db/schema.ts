@@ -4,12 +4,6 @@ import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 import type { ProviderType } from '../../shared/types/config'
 
-export type SourceSelection = {
-  start: number
-  end: number
-  text: string
-}
-
 export type ContextMessage = ModelMessage
 
 export const sessions = sqliteTable('sessions', {

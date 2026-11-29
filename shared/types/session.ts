@@ -13,6 +13,13 @@ export interface Session extends SessionMetadata {
 export interface SessionMetadata {
   id: string
   title: string
+  selection?: SourceSelection
+}
+
+export interface SourceSelection {
+  start: number
+  end: number
+  text: string
 }
 
 export interface FetchSessionOptions {
@@ -51,9 +58,8 @@ export interface DeleteSessionOptions {
 export interface SessionMessageSource {
   sessionId: string
   messageId: string
-  // start: number
-  // end: number
   content: string
+  selection?: SourceSelection
 }
 
 export interface SubSession extends SessionMessageSource {

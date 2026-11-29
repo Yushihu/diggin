@@ -175,12 +175,17 @@ function toModelMessage(message: ChatUIMessage): ModelMessage {
   }
 }
 
-async function handlerDiscuss({ content, index }: { content: string, index: number }) {
+async function handlerDiscuss({ text, selection, index }: { text: string, selection: SourceSelection | null, index: number }) {
   const srcMsg = messages.value[index]!
   const contextMessages = messages.value.slice(Math.max(0, index - 10), index).map(toModelMessage)
-  const systemPrompt = `User would like to discuss about:\n"${content}"\n`
-  const initialMsg = `Tell me more about\n"${content}"`
-  const source = { sessionId: props.session.id, messageId: srcMsg.id, content }
+  const systemPrompt = `User would like to discuss about:\n"${text}"\n`
+  const initialMsg = `Tell me more about\n"${text}"`
+  const source: SessionMessageSource = {
+    sessionId: props.session.id,
+    messageId: srcMsg.id,
+    content: text,
+    ...(selection ? { selection } : {}),
+  }
   const sources = [source, ...(props.session.sources ?? [])]
   const sub = await createSession({
     title: createTitle(initialMsg),
@@ -204,6 +209,7 @@ async function handlerDiscuss({ content, index }: { content: string, index: numb
         {
           id: sub.session.id,
           title: sub.session.title,
+          ...(selection ? { selection } : {}),
         }
       ]
     }
